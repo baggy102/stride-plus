@@ -11,7 +11,7 @@
 //       node scripts/seed-courses.js --email=<운영자 이메일> --dry-run   (읽기만, 무엇을 넣을지 센다)
 //       node scripts/seed-courses.js --email=<운영자 이메일>
 //       node scripts/seed-courses.js --rollback [--dry-run]               (이 배치의 러닝·포스트를 지운다)
-//       옵션: --batch=courses-sg-v1  --seed=20261208                       (MONGODB_URI가 없으면 로컬 DB)
+//       옵션: --batch=courses-sg-v1  --seed=20261208  --courses=<코스 파일>  (MONGODB_URI가 없으면 로컬 DB)
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -350,7 +350,7 @@ if (require.main === module) {
           batch,
           seed: Number(arg('seed')) || DEFAULT_SEED,
           dryRun,
-          courses: loadCourses(),
+          courses: loadCourses(arg('courses') || COURSES_FILE),
           newId: () => new mongoose.Types.ObjectId(),
           startPublic: loadStartPublic(),
           log: console.log,
