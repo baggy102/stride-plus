@@ -1,0 +1,368 @@
+// 서울·경기 실제 러닝 코스(scripts/seed-data/courses-seoul-gyeonggi.json) 위에 운영자 계정의 더미 러닝을 넣는다.
+// - 코스 선: 공개 자료(지자체·기사·추천 글)로 조사한 코스를 Overture Maps 길(OpenStreetMap 파생, ODbL) 위로 길찾기해 그렸다.
+//   다른 러닝 앱의 기록(GPX)은 쓰지 않았다. 출처는 코스마다 sources에 있다
+// - 기록은 더미: 출발점·방향·바퀴 수·페이스·GPS 흔들림·날짜를 시드 고정 난수로 만든다(같은 시드·같은 날이면 결과가 같다)
+// - 날짜는 35~90일 전: NEW(최근 7일, 직전 28일)·밀도(최근 7일) 계산에 섞이지 않는다. 지도 마커는 기간 조건이 없어 그대로 보인다
+// - 운영자(role operator) 계정에만 넣는다(지도에 S 배지). 러닝마다 포스트를 만들어 응원이 된다
+// - 넣은 문서에는 seedBatch를 붙인다. 같은 배치가 있으면 넣지 않고, --rollback으로 그 배치만 지운다
+// - startPublic은 서버와 같은 코드(빌드된 dist/runs/start-point.js)로 계산한다. 그래서 먼저 빌드한다
+// - 좌표는 로그에 찍지 않는다
+// 사용: pnpm --filter @stride/server build
+//       node scripts/seed-courses.js --email=<운영자 이메일> --dry-run   (읽기만, 무엇을 넣을지 센다)
+//       node scripts/seed-courses.js --email=<운영자 이메일>
+//       node scripts/seed-courses.js --rollback [--dry-run]               (이 배치의 러닝·포스트를 지운다)
+//       옵션: --batch=courses-sg-v1  --seed=20261208                       (MONGODB_URI가 없으면 로컬 DB)
+const path = require('node:path');
+const fs = require('node:fs');
+
+const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/stride-plus';
+const COURSES_FILE = path.join(__dirname, 'seed-data/courses-seoul-gyeonggi.json');
+const DEFAULT_BATCH = 'courses-sg-v1';
+const DEFAULT_SEED = 20261208;
+
+// 앱 기록 간격(위치 갱신 3초·5m, apps/mobile/src/store/run.ts)과 비슷하게 3초 안팎마다 한 점
+const SAMPLE_SEC = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const KST_MS = 9 * 60 * 60 * 1000;
+const MIN_DAYS_AGO = 35;
+const MAX_DAYS_AGO = 90;
+const MAX_RUN_M = 21100;
+// 서울·경기(인천 일부가 겹친다 — 코스는 조사 단계에서 서울·경기만 골랐다)
+const REGION = { lngMin: 126.5, lngMax: 127.9, latMin: 36.85, latMax: 38.32 };
+const COURSE_TYPES = new Set(['loop', 'out-and-back', 'point-to-point']);
+
+class SeedError extends Error {}
+
+// ── 난수(시드 고정) ─────────────────────────────
+function mulberry32(a) {
+  return function next() {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(text) {
+  let h = 2166136261;
+  for (const ch of text) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function makeRandom(seed, key) {
+  const next = mulberry32((seed ^ hashString(key)) >>> 0);
+  const between = (a, b) => a + (b - a) * next();
+  return {
+    next,
+    between,
+    int: (a, b) => Math.floor(between(a, b + 1)),
+    chance: (p) => next() < p,
+    normal: () => {
+      let u = 0;
+      while (u === 0) u = next();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * next());
+    },
+  };
+}
+
+// ── 거리·보간 ─────────────────────────────
+function haversineM([lng1, lat1], [lng2, lat2]) {
+  const r = (d) => (d * Math.PI) / 180;
+  const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+function cumulative(coords) {
+  const cum = [0];
+  for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + haversineM(coords[i - 1], coords[i]));
+  return cum;
+}
+
+const lengthM = (coords) => cumulative(coords).at(-1);
+
+// 누적 거리 d(m) 지점의 좌표
+function pointAt(coords, cum, d) {
+  if (d <= 0) return coords[0];
+  if (d >= cum.at(-1)) return coords.at(-1);
+  let lo = 0;
+  let hi = cum.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] <= d) lo = mid;
+    else hi = mid;
+  }
+  const span = cum[hi] - cum[lo];
+  const k = span > 0 ? (d - cum[lo]) / span : 0;
+  return [coords[lo][0] + (coords[hi][0] - coords[lo][0]) * k, coords[lo][1] + (coords[hi][1] - coords[lo][1]) * k];
+}
+
+// from~to(m) 구간의 꺾은선(양 끝은 보간한 점)
+function slice(coords, cum, from, to) {
+  const out = [pointAt(coords, cum, from)];
+  for (let i = 0; i < coords.length; i++) if (cum[i] > from && cum[i] < to) out.push(coords[i]);
+  out.push(pointAt(coords, cum, to));
+  return out;
+}
+
+// 고리를 start(m)에서 출발해 total(m)만큼 돈다(여러 바퀴면 이어 붙인다)
+function walkRing(ring, cum, start, total) {
+  const lap = cum.at(-1);
+  const out = [];
+  let at = start;
+  let left = total;
+  while (left > 0.5) {
+    const run = Math.min(left, lap - at);
+    const part = slice(ring, cum, at, at + run);
+    out.push(...(out.length ? part.slice(1) : part));
+    left -= run;
+    at = 0;
+  }
+  return out;
+}
+
+const closeRing = (coords) => (haversineM(coords[0], coords.at(-1)) > 1 ? [...coords, coords[0]] : coords);
+
+// ── 코스 → 러닝 경로(더미) ─────────────────────────────
+// 코스 위 어디서 출발해 어느 방향으로, 얼마나 달렸는지 정한다. 돌려주는 선은 아직 흔들림이 없다
+function plannedPath(course, r) {
+  if (course.type === 'loop') {
+    const ring = r.chance(0.5) ? closeRing(course.coordinates).slice().reverse() : closeRing(course.coordinates);
+    const cum = cumulative(ring);
+    const lap = cum.at(-1);
+    const laps = lap < 3000 ? r.int(1, 3) : lap < 6000 ? r.int(1, 2) : 1;
+    const lastLap = r.chance(0.55) ? 1 : r.between(0.6, 0.95);
+    return { coords: walkRing(ring, cum, r.between(0, lap), Math.min(MAX_RUN_M, lap * (laps - 1 + lastLap))), laps };
+  }
+  const line = r.chance(course.type === 'out-and-back' ? 0.25 : 0.3) ? course.coordinates.slice().reverse() : course.coordinates;
+  const cum = cumulative(line);
+  const total = cum.at(-1);
+  if (course.type === 'out-and-back') {
+    const from = r.between(0, 0.15) * total;
+    const turn = Math.min(r.between(0.7, 1) * total, from + MAX_RUN_M / 2);
+    const back = Math.min(r.between(0, 0.15) * total, turn - 200);
+    const out = slice(line, cum, from, turn);
+    const ret = slice(line, cum, back, turn).reverse();
+    return { coords: [...out, ...ret.slice(1)], laps: 1 };
+  }
+  const from = r.between(0, 0.1) * total;
+  const to = Math.min(r.between(0.9, 1) * total, from + MAX_RUN_M);
+  return { coords: slice(line, cum, from, to), laps: 1 };
+}
+
+const round6 = (v) => Math.round(v * 1e6) / 1e6;
+
+// 3초 안팎마다 한 점. km마다 조금씩 다른 페이스, 2m 남짓 흔들리는 GPS(직전 오차를 이어받는 잡음)
+function timedTrack(path, r) {
+  const cum = cumulative(path);
+  const total = cum.at(-1);
+  const basePace = Math.min(440, Math.max(265, 345 + r.normal() * 38));
+  const fade = r.between(0, 0.006);
+  const factors = Array.from({ length: Math.ceil(total / 1000) + 1 }, (_, km) => 1 + r.normal() * 0.03 + km * fade);
+  const coordinates = [];
+  const routeTimes = [];
+  let ex = 0;
+  let ey = 0;
+  const push = (d, t) => {
+    const [lng, lat] = pointAt(path, cum, d);
+    ex = 0.85 * ex + r.normal() * 1.2;
+    ey = 0.85 * ey + r.normal() * 1.2;
+    coordinates.push([round6(lng + ex / (111320 * Math.cos((lat * Math.PI) / 180))), round6(lat + ey / 110540)]);
+    routeTimes.push(Math.round(t * 10) / 10);
+  };
+  let d = 0;
+  let t = 0;
+  push(0, 0);
+  while (d < total - 0.01) {
+    const speed = 1000 / (basePace * factors[Math.floor(d / 1000)]);
+    const next = Math.min(total, d + speed * SAMPLE_SEC * (1 + r.normal() * 0.05));
+    t += (next - d) / speed;
+    d = next;
+    push(d, t);
+  }
+  return { coordinates, routeTimes, elapsedSeconds: Math.floor(t) };
+}
+
+// 35~90일 전, 새벽(06:00~08:30)이나 저녁(19:00~21:30) KST에 출발
+function startTime(r, now) {
+  const kst = new Date(now + KST_MS);
+  const daysAgo = r.int(MIN_DAYS_AGO, MAX_DAYS_AGO);
+  const minute = r.chance(0.6) ? r.int(6 * 60, 8 * 60 + 30) : r.int(19 * 60, 21 * 60 + 30);
+  return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() - daysAgo, 0, minute) - KST_MS;
+}
+
+// 코스마다 2~4개. 같은 seed·같은 now면 같은 결과
+function buildRuns(courses, { seed = DEFAULT_SEED, now = Date.now() } = {}) {
+  const runs = [];
+  for (const course of courses) {
+    const count = makeRandom(seed, `${course.id}#count`).int(2, 4);
+    for (let n = 0; n < count; n++) {
+      const r = makeRandom(seed, `${course.id}#${n}`);
+      const { coords, laps } = plannedPath(course, r);
+      const { coordinates, routeTimes, elapsedSeconds } = timedTrack(coords, r);
+      const distanceKm = lengthM(coordinates) / 1000;
+      const startedAt = startTime(r, now);
+      runs.push({
+        courseId: course.id,
+        coordinates,
+        routeTimes,
+        distanceKm,
+        paceSecPerKm: elapsedSeconds / distanceKm,
+        description: laps > 1 ? `${course.name} · ${laps}바퀴` : course.name,
+        createdAt: new Date(startedAt + elapsedSeconds * 1000 + r.int(30, 240) * 1000),
+      });
+    }
+  }
+  return runs;
+}
+
+// ── 코스 파일 ─────────────────────────────
+function validateCourses(courses) {
+  if (!Array.isArray(courses) || courses.length === 0) throw new SeedError('courses_empty');
+  const ids = new Set();
+  for (const c of courses) {
+    if (!c.id || ids.has(c.id)) throw new SeedError(`course_id_invalid: ${c.id}`);
+    ids.add(c.id);
+    if (!COURSE_TYPES.has(c.type)) throw new SeedError(`course_type_invalid: ${c.id}`);
+    if (!c.name || typeof c.name !== 'string') throw new SeedError(`course_name_invalid: ${c.id}`);
+    if (!Array.isArray(c.coordinates) || c.coordinates.length < 2) throw new SeedError(`course_coordinates_invalid: ${c.id}`);
+    for (const p of c.coordinates) {
+      const [lng, lat] = p;
+      if (!(lng >= REGION.lngMin && lng <= REGION.lngMax && lat >= REGION.latMin && lat <= REGION.latMax)) {
+        throw new SeedError(`course_outside_region: ${c.id}`);
+      }
+    }
+    if (lengthM(c.coordinates) < 1000) throw new SeedError(`course_too_short: ${c.id}`);
+  }
+  return courses;
+}
+
+function loadCourses(file = COURSES_FILE) {
+  return validateCourses(JSON.parse(fs.readFileSync(file, 'utf8')).courses);
+}
+
+// ── DB ─────────────────────────────
+function summarize(runs) {
+  const km = runs.reduce((s, r) => s + r.distanceKm, 0);
+  const times = runs.map((r) => r.createdAt.getTime());
+  return {
+    courses: new Set(runs.map((r) => r.courseId)).size,
+    runs: runs.length,
+    totalKm: Math.round(km * 10) / 10,
+    from: new Date(Math.min(...times)).toISOString(),
+    to: new Date(Math.max(...times)).toISOString(),
+  };
+}
+
+// db: MongoDB 드라이버 Db(또는 같은 모양의 가짜). newId: ObjectId 생성. startPublic: 서버와 같은 시작점 계산
+async function seed(db, { email, batch = DEFAULT_BATCH, seed: seedValue = DEFAULT_SEED, now = Date.now(), dryRun = false, courses, newId, startPublic, log = () => {} }) {
+  const tag = dryRun ? '[dry-run] ' : '';
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) throw new SeedError('email_required');
+  const user = await db.collection('users').findOne({ email: normalized }, { projection: { role: 1 } });
+  if (!user) throw new SeedError('operator_not_found');
+  if (user.role !== 'operator') throw new SeedError('not_operator');
+  const existing = await db.collection('runs').countDocuments({ seedBatch: batch });
+  if (existing > 0) throw new SeedError(`batch_exists: ${batch} (${existing} runs) — 다시 넣으려면 --rollback 먼저`);
+
+  const runs = buildRuns(courses, { seed: seedValue, now });
+  const summary = summarize(runs);
+  log(`${tag}배치 ${batch}: 코스 ${summary.courses}개, 러닝 ${summary.runs}개, 합계 ${summary.totalKm}km, ${summary.from} ~ ${summary.to}`);
+  if (dryRun) return { ...summary, inserted: 0 };
+
+  const runDocs = runs.map((run) => ({
+    _id: newId(),
+    userId: user._id,
+    route: { type: 'LineString', coordinates: run.coordinates },
+    startPublic: startPublic(run.coordinates),
+    routeTimes: run.routeTimes,
+    distanceKm: run.distanceKm,
+    paceSecPerKm: run.paceSecPerKm,
+    routeImageUrl: '',
+    photoUrls: [],
+    description: run.description,
+    seedBatch: batch,
+    seedCourse: run.courseId,
+    createdAt: run.createdAt,
+    updatedAt: run.createdAt,
+    __v: 0,
+  }));
+  const postDocs = runDocs.map((run) => ({
+    _id: newId(),
+    runId: run._id,
+    userId: user._id,
+    likes: [],
+    cheerLog: [],
+    seedBatch: batch,
+    createdAt: run.createdAt,
+    updatedAt: run.createdAt,
+    __v: 0,
+  }));
+  await db.collection('runs').insertMany(runDocs, { ordered: true });
+  await db.collection('posts').insertMany(postDocs, { ordered: true });
+  log(`끝: 러닝 ${runDocs.length}개, 포스트 ${postDocs.length}개 넣음 (중간에 실패했으면 --rollback으로 지운다)`);
+  return { ...summary, inserted: runDocs.length };
+}
+
+// 이 배치의 러닝과, 그 러닝의 포스트만 지운다
+async function rollback(db, { batch = DEFAULT_BATCH, dryRun = false, log = () => {} }) {
+  const tag = dryRun ? '[dry-run] ' : '';
+  const ids = (await db.collection('runs').find({ seedBatch: batch }, { projection: { _id: 1 } }).toArray()).map((d) => d._id);
+  const postFilter = { $or: [{ seedBatch: batch }, { runId: { $in: ids } }] };
+  const posts = await db.collection('posts').countDocuments(postFilter);
+  log(`${tag}배치 ${batch}: 러닝 ${ids.length}개, 포스트 ${posts}개`);
+  if (dryRun) return { runs: ids.length, posts, deletedRuns: 0, deletedPosts: 0 };
+  const deletedPosts = (await db.collection('posts').deleteMany(postFilter)).deletedCount;
+  const deletedRuns = (await db.collection('runs').deleteMany({ seedBatch: batch })).deletedCount;
+  log(`끝: 러닝 ${deletedRuns}개, 포스트 ${deletedPosts}개 지움`);
+  return { runs: ids.length, posts, deletedRuns, deletedPosts };
+}
+
+function loadStartPublic() {
+  try {
+    return require(path.join(__dirname, '../dist/runs/start-point')).startPublic;
+  } catch {
+    console.error('dist/runs/start-point.js가 없다. 먼저 빌드한다: pnpm --filter @stride/server build');
+    process.exit(1);
+  }
+}
+
+function arg(name) {
+  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
+  return hit ? hit.slice(name.length + 3) : undefined;
+}
+
+if (require.main === module) {
+  const dryRun = process.argv.includes('--dry-run');
+  const batch = arg('batch') || DEFAULT_BATCH;
+  const mongoose = require('mongoose');
+  mongoose
+    .connect(uri)
+    .then(async () => {
+      const db = mongoose.connection.db;
+      if (process.argv.includes('--rollback')) {
+        await rollback(db, { batch, dryRun, log: console.log });
+      } else {
+        await seed(db, {
+          email: arg('email'),
+          batch,
+          seed: Number(arg('seed')) || DEFAULT_SEED,
+          dryRun,
+          courses: loadCourses(),
+          newId: () => new mongoose.Types.ObjectId(),
+          startPublic: loadStartPublic(),
+          log: console.log,
+        });
+      }
+      await mongoose.disconnect();
+      process.exit(0);
+    })
+    .catch((e) => {
+      console.error(e instanceof SeedError ? `중단: ${e.message}` : e);
+      process.exit(e instanceof SeedError ? 2 : 1);
+    });
+}
+
+module.exports = { buildRuns, validateCourses, loadCourses, seed, rollback, lengthM, SeedError, DEFAULT_BATCH, MIN_DAYS_AGO, MAX_DAYS_AGO, MAX_RUN_M };
