@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { startPublic } from './start-point';
 import { distanceToRouteMeters } from './home-privacy';
@@ -226,9 +225,10 @@ describe('seed-courses: 코스 파일 검사', () => {
   });
 
   const file = join(__dirname, '../../scripts/seed-data/courses-seoul-gyeonggi.json');
-  (existsSync(file) ? it : it.skip)('저장소의 코스 파일이 검사를 통과하고, 만든 러닝이 모두 코스 위에 있다', () => {
+  it('저장소의 코스 파일(서울·경기 52개)이 검사를 통과하고, 만든 러닝이 모두 코스 위에 있다', () => {
     const courses = script.loadCourses(file, { containsBannedWord });
-    expect(courses.length).toBeGreaterThanOrEqual(20);
+    expect(courses.length).toBeGreaterThanOrEqual(50);
+    expect(new Set(courses.map((c) => c.id.split('-')[0]))).toEqual(new Set(['seoul', 'gyeonggi']));
     const byId = new Map(courses.map((c) => [c.id, c]));
     const planned = script.buildRuns(courses, { now: NOW });
     script.checkRuns(planned, startPublic);
