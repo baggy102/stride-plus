@@ -2,9 +2,12 @@
 // - 코스 선: 공개 자료(지자체·기사·추천 글)로 조사한 코스를 Overture Maps 길(OpenStreetMap 파생, ODbL) 위로 길찾기해 그렸다.
 //   다른 러닝 앱의 기록(GPX)은 쓰지 않았다. 출처는 코스마다 sources에 있다
 // - 기록은 더미: 출발점·방향·바퀴 수·페이스·GPS 흔들림·날짜를 시드 고정 난수로 만든다(같은 시드·같은 날이면 결과가 같다)
-// - 날짜는 35~90일 전: NEW(최근 7일, 직전 28일)·밀도(최근 7일) 계산에 섞이지 않는다. 지도 마커는 기간 조건이 없어 그대로 보인다
+// - 날짜는 35일 넘게~90일 안 된 과거: NEW(최근 7일 + 직전 28일 = 35일)·밀도(최근 7일) 계산에 섞이지 않는다.
+//   지도 마커는 기간 조건이 없어 그대로 보인다
 // - 운영자(role operator) 계정에만 넣는다(지도에 S 배지). 러닝마다 포스트를 만들어 응원이 된다
-// - 넣은 문서에는 seedBatch를 붙인다. 같은 배치가 있으면 넣지 않고, --rollback으로 그 배치만 지운다
+// - 러닝·포스트 문서에는 더미 표시를 남기지 않는다(상세 API가 문서를 그대로 돌려준다). 넣은 id는 seedbatches 컬렉션에
+//   배치 이름으로 적어 두고, --rollback은 거기 적힌 문서만 지운다. 같은 배치 이름·같은 시드가 있으면 넣지 않는다
+// - 기준 지표 N1(scripts/n1-weekly.js)은 seedbatches에 적힌 포스트를 세지 않는다
 // - startPublic은 서버와 같은 코드(빌드된 dist/runs/start-point.js)로 계산한다. 그래서 먼저 빌드한다
 // - 좌표는 로그에 찍지 않는다
 // 사용: pnpm --filter @stride/server build
@@ -12,6 +15,7 @@
 //       node scripts/seed-courses.js --email=<운영자 이메일>
 //       node scripts/seed-courses.js --rollback [--dry-run]               (이 배치의 러닝·포스트를 지운다)
 //       옵션: --batch=courses-sg-v1  --seed=20261208  --courses=<코스 파일>  (MONGODB_URI가 없으면 로컬 DB)
+//       모르는 옵션·값 없는 옵션은 거절한다(오타로 --dry-run이 빠져 실제로 넣는 일이 없게)
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -24,9 +28,14 @@ const DEFAULT_SEED = 20261208;
 const SAMPLE_SEC = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KST_MS = 9 * 60 * 60 * 1000;
+// 넣은 러닝의 나이(지금 - createdAt)는 MIN_DAYS_AGO일 초과, MAX_DAYS_AGO일 미만
 const MIN_DAYS_AGO = 35;
 const MAX_DAYS_AGO = 90;
 const MAX_RUN_M = 21100;
+// 페이스(초/km) 범위: 기준 페이스와 km마다의 페이스 모두 이 안으로 자른다
+const PACE_MIN = 270;
+const PACE_MAX = 435;
+const BATCHES = 'seedbatches';
 // 서울·경기(인천 일부가 겹친다 — 코스는 조사 단계에서 서울·경기만 골랐다)
 const REGION = { lngMin: 126.5, lngMax: 127.9, latMin: 36.85, latMax: 38.32 };
 const COURSE_TYPES = new Set(['loop', 'out-and-back', 'point-to-point']);
@@ -126,31 +135,43 @@ function walkRing(ring, cum, start, total) {
 const closeRing = (coords) => (haversineM(coords[0], coords.at(-1)) > 1 ? [...coords, coords[0]] : coords);
 
 // ── 코스 → 러닝 경로(더미) ─────────────────────────────
-// 코스 위 어디서 출발해 어느 방향으로, 얼마나 달렸는지 정한다. 돌려주는 선은 아직 흔들림이 없다
+// 코스 위 어디서 출발해 어느 방향으로, 얼마나 달렸는지 정한다. 돌려주는 선은 아직 흔들림이 없다.
+// 고리는 출발점·방향만 바꾸고 바퀴는 다 돈다(설명의 「한 바퀴」·「두 바퀴」가 실제와 맞게). 왕복·편도는 양 끝을 조금씩 줄인다
 function plannedPath(course, r) {
   if (course.type === 'loop') {
     const ring = r.chance(0.5) ? closeRing(course.coordinates).slice().reverse() : closeRing(course.coordinates);
     const cum = cumulative(ring);
     const lap = cum.at(-1);
-    const laps = lap < 3000 ? r.int(1, 3) : lap < 6000 ? r.int(1, 2) : 1;
-    const lastLap = r.chance(0.55) ? 1 : r.between(0.6, 0.95);
-    return { coords: walkRing(ring, cum, r.between(0, lap), Math.min(MAX_RUN_M, lap * (laps - 1 + lastLap))), laps };
+    const wanted = lap < 3000 ? r.int(1, 3) : lap < 6000 ? r.int(1, 2) : 1;
+    const laps = Math.max(1, Math.min(wanted, Math.floor(MAX_RUN_M / lap)));
+    return { coords: walkRing(ring, cum, r.between(0, lap), Math.min(MAX_RUN_M, lap * laps)), laps };
   }
   const line = r.chance(course.type === 'out-and-back' ? 0.25 : 0.3) ? course.coordinates.slice().reverse() : course.coordinates;
   const cum = cumulative(line);
   const total = cum.at(-1);
   if (course.type === 'out-and-back') {
-    const from = r.between(0, 0.15) * total;
-    const turn = Math.min(r.between(0.7, 1) * total, from + MAX_RUN_M / 2);
-    const back = Math.min(r.between(0, 0.15) * total, turn - 200);
+    const from = r.between(0, 0.1) * total;
+    const turn = Math.min(r.between(0.85, 1) * total, from + MAX_RUN_M / 2);
+    const back = Math.min(r.between(0, 0.1) * total, turn - 200);
     const out = slice(line, cum, from, turn);
     const ret = slice(line, cum, back, turn).reverse();
     return { coords: [...out, ...ret.slice(1)], laps: 1 };
   }
-  const from = r.between(0, 0.1) * total;
-  const to = Math.min(r.between(0.9, 1) * total, from + MAX_RUN_M);
+  const from = r.between(0, 0.05) * total;
+  const to = Math.min(r.between(0.95, 1) * total, from + MAX_RUN_M);
   return { coords: slice(line, cum, from, to), laps: 1 };
 }
+
+const LAP_WORDS = ['', '한', '두', '세'];
+
+// 「…한 바퀴」 코스를 두 바퀴 돌았으면 「…두 바퀴」, 이름에 바퀴가 없으면 「 · 2바퀴」를 붙인다
+function describe(name, laps) {
+  if (laps <= 1) return name;
+  if (name.includes('한 바퀴')) return name.replace('한 바퀴', `${LAP_WORDS[laps] ?? laps} 바퀴`);
+  return `${name} · ${laps}바퀴`;
+}
+
+const clampPace = (p) => Math.min(PACE_MAX, Math.max(PACE_MIN, p));
 
 const round6 = (v) => Math.round(v * 1e6) / 1e6;
 
@@ -158,9 +179,9 @@ const round6 = (v) => Math.round(v * 1e6) / 1e6;
 function timedTrack(path, r) {
   const cum = cumulative(path);
   const total = cum.at(-1);
-  const basePace = Math.min(440, Math.max(265, 345 + r.normal() * 38));
+  const basePace = clampPace(345 + r.normal() * 38);
   const fade = r.between(0, 0.006);
-  const factors = Array.from({ length: Math.ceil(total / 1000) + 1 }, (_, km) => 1 + r.normal() * 0.03 + km * fade);
+  const paces = Array.from({ length: Math.ceil(total / 1000) + 1 }, (_, km) => clampPace(basePace * (1 + r.normal() * 0.03 + km * fade)));
   const coordinates = [];
   const routeTimes = [];
   let ex = 0;
@@ -176,7 +197,7 @@ function timedTrack(path, r) {
   let t = 0;
   push(0, 0);
   while (d < total - 0.01) {
-    const speed = 1000 / (basePace * factors[Math.floor(d / 1000)]);
+    const speed = 1000 / paces[Math.floor(d / 1000)];
     const next = Math.min(total, d + speed * SAMPLE_SEC * (1 + r.normal() * 0.05));
     t += (next - d) / speed;
     d = next;
@@ -185,10 +206,11 @@ function timedTrack(path, r) {
   return { coordinates, routeTimes, elapsedSeconds: Math.floor(t) };
 }
 
-// 35~90일 전, 새벽(06:00~08:30)이나 저녁(19:00~21:30) KST에 출발
+// 새벽(06:00~08:30)이나 저녁(19:00~21:30) KST에 출발. 달력 날짜는 37~89일 전에서 고른다:
+// 출발 시각이 지금 시각보다 하루 가까이 이르거나 늦을 수 있고 달린 시간이 더해지므로, 나이는 약 35.9~89.9일이 된다(MIN·MAX 안)
 function startTime(r, now) {
   const kst = new Date(now + KST_MS);
-  const daysAgo = r.int(MIN_DAYS_AGO, MAX_DAYS_AGO);
+  const daysAgo = r.int(MIN_DAYS_AGO + 2, MAX_DAYS_AGO - 1);
   const minute = r.chance(0.6) ? r.int(6 * 60, 8 * 60 + 30) : r.int(19 * 60, 21 * 60 + 30);
   return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() - daysAgo, 0, minute) - KST_MS;
 }
@@ -203,15 +225,18 @@ function buildRuns(courses, { seed = DEFAULT_SEED, now = Date.now() } = {}) {
       const { coords, laps } = plannedPath(course, r);
       const { coordinates, routeTimes, elapsedSeconds } = timedTrack(coords, r);
       const distanceKm = lengthM(coordinates) / 1000;
-      const startedAt = startTime(r, now);
+      const createdAt = new Date(startTime(r, now) + elapsedSeconds * 1000 + r.int(30, 240) * 1000);
+      // 날짜 범위는 NEW·밀도 계산에서 빠지는 근거라 한 번 더 확인한다
+      const age = now - createdAt.getTime();
+      if (!(age > MIN_DAYS_AGO * DAY_MS && age < MAX_DAYS_AGO * DAY_MS)) throw new SeedError(`date_out_of_range: ${course.id}#${n}`);
       runs.push({
         courseId: course.id,
         coordinates,
         routeTimes,
         distanceKm,
         paceSecPerKm: elapsedSeconds / distanceKm,
-        description: laps > 1 ? `${course.name} · ${laps}바퀴` : course.name,
-        createdAt: new Date(startedAt + elapsedSeconds * 1000 + r.int(30, 240) * 1000),
+        description: describe(course.name, laps),
+        createdAt,
       });
     }
   }
@@ -264,8 +289,15 @@ async function seed(db, { email, batch = DEFAULT_BATCH, seed: seedValue = DEFAUL
   const user = await db.collection('users').findOne({ email: normalized }, { projection: { role: 1 } });
   if (!user) throw new SeedError('operator_not_found');
   if (user.role !== 'operator') throw new SeedError('not_operator');
-  const existing = await db.collection('runs').countDocuments({ seedBatch: batch });
-  if (existing > 0) throw new SeedError(`batch_exists: ${batch} (${existing} runs) — 다시 넣으려면 --rollback 먼저`);
+  // 같은 이름이나 같은 시드(같은 경로가 또 들어간다)의 배치가 있으면 넣지 않는다
+  const clash = await db.collection(BATCHES).findOne({ $or: [{ _id: batch }, { seed: seedValue }] });
+  if (clash) {
+    throw new SeedError(
+      clash._id === batch
+        ? `batch_exists: ${batch} — 다시 넣으려면 --rollback 먼저`
+        : `seed_already_used: ${seedValue} (배치 ${clash._id}) — 다른 --seed를 쓰거나 그 배치를 --rollback`,
+    );
+  }
 
   const runs = buildRuns(courses, { seed: seedValue, now });
   const summary = summarize(runs);
@@ -283,8 +315,6 @@ async function seed(db, { email, batch = DEFAULT_BATCH, seed: seedValue = DEFAUL
     routeImageUrl: '',
     photoUrls: [],
     description: run.description,
-    seedBatch: batch,
-    seedCourse: run.courseId,
     createdAt: run.createdAt,
     updatedAt: run.createdAt,
     __v: 0,
@@ -295,29 +325,65 @@ async function seed(db, { email, batch = DEFAULT_BATCH, seed: seedValue = DEFAUL
     userId: user._id,
     likes: [],
     cheerLog: [],
-    seedBatch: batch,
     createdAt: run.createdAt,
     updatedAt: run.createdAt,
     __v: 0,
   }));
-  await db.collection('runs').insertMany(runDocs, { ordered: true });
+  // 배치 기록 → 포스트 → 러닝 순서. 중간에 실패해도 --rollback이 지울 id가 먼저 남고, 포스트 없는 러닝(응원 404)은 생기지 않는다
+  await db.collection(BATCHES).insertOne({
+    _id: batch,
+    seed: seedValue,
+    userId: user._id,
+    runIds: runDocs.map((d) => d._id),
+    postIds: postDocs.map((d) => d._id),
+    courses: summary.courses,
+    createdAt: new Date(now),
+  });
   await db.collection('posts').insertMany(postDocs, { ordered: true });
+  await db.collection('runs').insertMany(runDocs, { ordered: true });
   log(`끝: 러닝 ${runDocs.length}개, 포스트 ${postDocs.length}개 넣음 (중간에 실패했으면 --rollback으로 지운다)`);
   return { ...summary, inserted: runDocs.length };
 }
 
-// 이 배치의 러닝과, 그 러닝의 포스트만 지운다
+// seedbatches에 적힌 이 배치의 러닝·포스트만 지우고, 배치 기록도 지운다
 async function rollback(db, { batch = DEFAULT_BATCH, dryRun = false, log = () => {} }) {
   const tag = dryRun ? '[dry-run] ' : '';
-  const ids = (await db.collection('runs').find({ seedBatch: batch }, { projection: { _id: 1 } }).toArray()).map((d) => d._id);
-  const postFilter = { $or: [{ seedBatch: batch }, { runId: { $in: ids } }] };
+  const record = await db.collection(BATCHES).findOne({ _id: batch });
+  if (!record) {
+    log(`${tag}배치 ${batch} 기록이 없다 — 지울 것 없음`);
+    return { runs: 0, posts: 0, deletedRuns: 0, deletedPosts: 0 };
+  }
+  const runFilter = { _id: { $in: record.runIds }, userId: record.userId };
+  const postFilter = { $or: [{ _id: { $in: record.postIds } }, { runId: { $in: record.runIds } }] };
+  const runs = await db.collection('runs').countDocuments(runFilter);
   const posts = await db.collection('posts').countDocuments(postFilter);
-  log(`${tag}배치 ${batch}: 러닝 ${ids.length}개, 포스트 ${posts}개`);
-  if (dryRun) return { runs: ids.length, posts, deletedRuns: 0, deletedPosts: 0 };
+  log(`${tag}배치 ${batch}: 러닝 ${runs}개, 포스트 ${posts}개`);
+  if (dryRun) return { runs, posts, deletedRuns: 0, deletedPosts: 0 };
+  const deletedRuns = (await db.collection('runs').deleteMany(runFilter)).deletedCount;
   const deletedPosts = (await db.collection('posts').deleteMany(postFilter)).deletedCount;
-  const deletedRuns = (await db.collection('runs').deleteMany({ seedBatch: batch })).deletedCount;
+  await db.collection(BATCHES).deleteOne({ _id: batch });
   log(`끝: 러닝 ${deletedRuns}개, 포스트 ${deletedPosts}개 지움`);
-  return { runs: ids.length, posts, deletedRuns, deletedPosts };
+  return { runs, posts, deletedRuns, deletedPosts };
+}
+
+// 옵션 검사: 모르는 옵션, 값이 있어야 하는데 없는 옵션(--courses <파일>처럼 띄어 쓴 것 포함), 틀린 시드는 거절한다
+const FLAGS = { 'dry-run': false, rollback: false, email: true, batch: true, seed: true, courses: true };
+
+function parseArgs(argv) {
+  const out = {};
+  for (const a of argv) {
+    const m = /^--([a-z-]+)(?:=(.*))?$/s.exec(a);
+    if (!m || !(m[1] in FLAGS)) throw new SeedError(`unknown_argument: ${a}`);
+    const takesValue = FLAGS[m[1]];
+    if (!takesValue && m[2] !== undefined) throw new SeedError(`unexpected_value: ${a}`);
+    if (takesValue && !m[2]) throw new SeedError(`missing_value: --${m[1]}=…`);
+    out[m[1]] = takesValue ? m[2] : true;
+  }
+  if (out.seed !== undefined) {
+    if (!/^\d{1,9}$/.test(out.seed)) throw new SeedError(`seed_invalid: ${out.seed}`);
+    out.seed = Number(out.seed);
+  }
+  return out;
 }
 
 function loadStartPublic() {
@@ -329,28 +395,36 @@ function loadStartPublic() {
   }
 }
 
-function arg(name) {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
-
 if (require.main === module) {
-  const dryRun = process.argv.includes('--dry-run');
-  const batch = arg('batch') || DEFAULT_BATCH;
+  const fail = (e) => {
+    console.error(e instanceof SeedError ? `중단: ${e.message}` : e);
+    process.exit(e instanceof SeedError ? 2 : 1);
+  };
+  let args;
+  let courses;
+  try {
+    args = parseArgs(process.argv.slice(2));
+    // 코스 파일은 DB에 붙기 전에 읽고 검사한다
+    if (!args.rollback) courses = loadCourses(args.courses || COURSES_FILE);
+  } catch (e) {
+    fail(e instanceof SeedError ? e : new SeedError(`courses_unreadable: ${e.message}`));
+  }
+  const batch = args.batch || DEFAULT_BATCH;
+  const dryRun = Boolean(args['dry-run']);
   const mongoose = require('mongoose');
   mongoose
     .connect(uri)
     .then(async () => {
       const db = mongoose.connection.db;
-      if (process.argv.includes('--rollback')) {
+      if (args.rollback) {
         await rollback(db, { batch, dryRun, log: console.log });
       } else {
         await seed(db, {
-          email: arg('email'),
+          email: args.email,
           batch,
-          seed: Number(arg('seed')) || DEFAULT_SEED,
+          seed: args.seed ?? DEFAULT_SEED,
           dryRun,
-          courses: loadCourses(arg('courses') || COURSES_FILE),
+          courses,
           newId: () => new mongoose.Types.ObjectId(),
           startPublic: loadStartPublic(),
           log: console.log,
@@ -359,10 +433,23 @@ if (require.main === module) {
       await mongoose.disconnect();
       process.exit(0);
     })
-    .catch((e) => {
-      console.error(e instanceof SeedError ? `중단: ${e.message}` : e);
-      process.exit(e instanceof SeedError ? 2 : 1);
-    });
+    .catch(fail);
 }
 
-module.exports = { buildRuns, validateCourses, loadCourses, seed, rollback, lengthM, SeedError, DEFAULT_BATCH, MIN_DAYS_AGO, MAX_DAYS_AGO, MAX_RUN_M };
+module.exports = {
+  buildRuns,
+  validateCourses,
+  loadCourses,
+  seed,
+  rollback,
+  parseArgs,
+  lengthM,
+  SeedError,
+  BATCHES,
+  DEFAULT_BATCH,
+  MIN_DAYS_AGO,
+  MAX_DAYS_AGO,
+  MAX_RUN_M,
+  PACE_MIN,
+  PACE_MAX,
+};
