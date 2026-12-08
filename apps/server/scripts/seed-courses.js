@@ -3,8 +3,9 @@
 //   다른 러닝 앱의 기록(GPX)은 쓰지 않았다. 출처는 코스마다 sources에 있다.
 //   코스 선 형식: loop는 닫힌 고리(처음·끝 점이 100m 안), out-and-back은 출발→반환점 한쪽만, point-to-point는 출발→도착
 // - 기록은 더미: 출발점·방향·바퀴 수·페이스·GPS 흔들림·날짜를 시드 고정 난수로 만든다(같은 시드·같은 날이면 결과가 같다)
-// - 날짜는 35일 넘게~90일 안 된 과거: NEW(최근 7일 + 직전 28일 = 35일)·밀도(최근 7일) 계산에 섞이지 않는다.
-//   지도 마커는 기간 조건이 없어 그대로 보인다. 러닝끼리 시간이 겹치지 않게 날짜·시간대(새벽·저녁, 모자라면 점심)를 나눠 준다
+// - 날짜는 35일 넘게~180일 안 된 과거: NEW(최근 7일 + 직전 28일 = 35일)·밀도(최근 7일) 계산에 섞이지 않는다.
+//   지도 마커는 기간 조건이 없어 그대로 보인다. 러닝끼리, 그리고 운영자의 기존 러닝과 시간이 겹치지 않게
+//   날짜·시간대(하루 하나부터, 새벽·저녁, 모자라면 점심)를 나눠 준다
 // - 운영자(role operator) 계정에만 넣는다(지도에 S 배지). 러닝마다 포스트를 만들어 응원이 된다.
 //   운영자 프로필 누적(TOTAL km·러닝 수)과 기록 화면의 「n번째 러닝」에 더미가 더해진다
 // - 러닝·포스트 문서에는 더미 표시를 남기지 않는다(상세 API가 문서를 그대로 돌려준다). _id의 시각도 createdAt에 맞춘다.
@@ -34,7 +35,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const KST_MS = 9 * 60 * 60 * 1000;
 // 넣은 러닝의 나이(지금 - createdAt)는 MIN_DAYS_AGO일 초과, MAX_DAYS_AGO일 미만
 const MIN_DAYS_AGO = 35;
-const MAX_DAYS_AGO = 90;
+const MAX_DAYS_AGO = 180;
 // 러닝 하나의 최대 거리(하프 마라톤 남짓). 이보다 긴 고리·편도 코스는 받지 않는다
 const MAX_RUN_M = 21100;
 // 페이스(초/km) 범위: 기준 페이스와 km마다의 페이스 모두 이 안으로 자른다
@@ -43,8 +44,11 @@ const PACE_MAX = 435;
 // 고리 코스의 처음·끝 점 허용 간격, 왕복 코스(한쪽만)의 처음·끝 최소 간격
 const LOOP_GAP_M = 100;
 const ONE_WAY_MIN_GAP_M = 150;
-// 출발 시간대(KST, 분). 새벽·저녁을 먼저 다 쓰고, 모자라면 점심
+// 출발 시간대(KST, 분). 날마다 새벽·저녁 중 하나를 먼저, 그다음 나머지 하나, 모자라면 점심.
+// 가장 긴 러닝(하프 × 최저 페이스 ≈ 2.6시간)도 다음 시간대 시작 전에 끝난다
 const WINDOWS = [[6 * 60, 8 * 60 + 30], [19 * 60, 21 * 60 + 30], [12 * 60, 13 * 60]];
+// 기존 러닝과 겹침 판단: 시간대 칸은 [시작 최소, 시작 최대 + 이 시간]을 차지한다
+const SLOT_TAIL_MS = 3 * 60 * 60 * 1000;
 // 서울·경기를 덮는 사각형(인천·강원·충남·개성 일부도 걸친다 — 코스는 조사 단계에서 서울·경기만 골랐다)
 const REGION = { lngMin: 126.5, lngMax: 127.9, latMin: 36.85, latMax: 38.32 };
 const COURSE_TYPES = new Set(['loop', 'out-and-back', 'point-to-point']);
@@ -223,24 +227,30 @@ function timedTrack(path, r) {
   return { coordinates, routeTimes, elapsedSeconds: Math.floor(t) };
 }
 
-// 러닝마다 겹치지 않는 출발 칸(날짜 × 시간대)을 하나씩 준다. 날짜는 37~89일 전:
+// 러닝마다 겹치지 않는 출발 칸(날짜 × 시간대)을 하나씩 준다. 날짜는 37~179일 전:
 // 출발 시각이 지금 시각보다 하루 가까이 이르거나 늦을 수 있고 달린 시간(최대 약 2.6시간)이 더해지므로
-// 나이는 약 36.0~89.8일이 된다(MIN·MAX 안). 시간대가 서로 달라 한 사람이 동시에 두 곳을 달리는 일이 없다
-function scheduleStarts(count, seed, now) {
+// 나이는 약 36.0~179.8일이 된다(MIN·MAX 안). 시간대가 서로 달라 한 사람이 동시에 두 곳을 달리는 일이 없다.
+// busy: 운영자의 기존 러닝 [시작, 끝](ms). 겹치는 칸은 쓰지 않는다
+function scheduleStarts(count, seed, now, busy = []) {
   const r = makeRandom(seed, '#schedule');
   const days = [];
   for (let d = MIN_DAYS_AGO + 2; d <= MAX_DAYS_AGO - 1; d++) days.push(d);
-  const slots = [...r.shuffle(days.flatMap((d) => [[d, 0], [d, 1]])), ...r.shuffle(days.map((d) => [d, 2]))];
-  if (count > slots.length) throw new SeedError(`too_many_runs: ${count} > ${slots.length}`);
+  const firsts = days.map((d) => [d, r.int(0, 1)]);
+  const seconds = firsts.map(([d, w]) => [d, 1 - w]);
   const kst = new Date(now + KST_MS);
-  return slots.slice(0, count).map(([daysAgo, w]) => {
-    const minute = r.int(WINDOWS[w][0], WINDOWS[w][1]);
-    return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() - daysAgo, 0, minute) - KST_MS;
-  });
+  const at = (daysAgo, minute) => Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() - daysAgo, 0, minute) - KST_MS;
+  const free = ([d, w]) => {
+    const from = at(d, WINDOWS[w][0]);
+    const to = at(d, WINDOWS[w][1]) + SLOT_TAIL_MS;
+    return !busy.some(([s, e]) => s < to && e > from);
+  };
+  const slots = [...r.shuffle(firsts), ...r.shuffle(seconds), ...r.shuffle(days.map((d) => [d, 2]))].filter(free);
+  if (count > slots.length) throw new SeedError(`too_many_runs: ${count} > ${slots.length}`);
+  return slots.slice(0, count).map(([daysAgo, w]) => at(daysAgo, r.int(WINDOWS[w][0], WINDOWS[w][1])));
 }
 
-// 코스마다 2~4개. 같은 seed·같은 now면 같은 결과
-function buildRuns(courses, { seed = DEFAULT_SEED, now = Date.now() } = {}) {
+// 코스마다 2~4개. 같은 seed·같은 now·같은 busy면 같은 결과
+function buildRuns(courses, { seed = DEFAULT_SEED, now = Date.now(), busy = [] } = {}) {
   const planned = [];
   for (const course of courses) {
     const count = makeRandom(seed, `${course.id}#count`).int(2, 4);
@@ -261,7 +271,7 @@ function buildRuns(courses, { seed = DEFAULT_SEED, now = Date.now() } = {}) {
       });
     }
   }
-  const starts = scheduleStarts(planned.length, seed, now);
+  const starts = scheduleStarts(planned.length, seed, now, busy);
   return planned.map(({ elapsedSeconds, saveDelaySec, ...run }, i) => {
     const createdAt = new Date(starts[i] + (elapsedSeconds + saveDelaySec) * 1000);
     // 날짜 범위는 NEW·밀도 계산에서 빠지는 근거라 한 번 더 확인한다
@@ -357,7 +367,20 @@ async function seed(db, { email, batch = DEFAULT_BATCH, seed: seedValue = DEFAUL
     throw new SeedError(`${reason} (배치 ${clash._id}) — 다시 넣으려면 그 배치를 --rollback --batch=${clash._id}`);
   }
 
-  const runs = buildRuns(courses, { seed: seedValue, now });
+  // 운영자의 기존 러닝(넣을 기간 근처)과 시간이 겹치지 않게
+  const existing = await db
+    .collection('runs')
+    .find(
+      { userId: user._id, createdAt: { $gte: new Date(now - (MAX_DAYS_AGO + 2) * DAY_MS), $lte: new Date(now - (MIN_DAYS_AGO - 2) * DAY_MS) } },
+      { projection: { createdAt: 1, distanceKm: 1, paceSecPerKm: 1 } },
+    )
+    .toArray();
+  const busy = existing.map((run) => {
+    const end = new Date(run.createdAt).getTime();
+    const elapsedMs = (Number(run.distanceKm) * Number(run.paceSecPerKm) || 0) * 1000;
+    return [end - elapsedMs - 10 * 60 * 1000, end];
+  });
+  const runs = buildRuns(courses, { seed: seedValue, now, busy });
   checkRuns(runs, startPublic);
   const summary = summarize(runs);
   log(`${tag}배치 ${batch}: 코스 ${summary.courses}개, 러닝 ${summary.runs}개, 합계 ${summary.totalKm}km, ${summary.from} ~ ${summary.to}`);
@@ -521,6 +544,7 @@ if (require.main === module) {
 
 module.exports = {
   buildRuns,
+  scheduleStarts,
   checkRuns,
   validateCourses,
   loadCourses,

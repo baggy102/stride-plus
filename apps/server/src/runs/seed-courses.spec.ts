@@ -21,10 +21,11 @@ type RollbackResult = { runs: number; posts: number; likes: number; reports: num
 
 // scripts/seed-courses.js(운영자가 돌리는 코스 더미 넣기). 실제 DB 대신 아래 가짜 Db에 돌린다
 const script = require('../../scripts/seed-courses.js') as {
-  buildRuns: (courses: Course[], options?: { seed?: number; now?: number }) => PlannedRun[];
+  buildRuns: (courses: Course[], options?: { seed?: number; now?: number; busy?: [number, number][] }) => PlannedRun[];
   checkRuns: (runs: PlannedRun[], startPublic: (c: LngLat[]) => unknown) => void;
   validateCourses: (courses: unknown, options?: { containsBannedWord?: (t: string) => boolean }) => Course[];
   loadCourses: (file?: string, options?: { containsBannedWord?: (t: string) => boolean }) => Course[];
+  scheduleStarts: (count: number, seed: number, now: number, busy?: [number, number][]) => number[];
   seed: (db: unknown, options: Record<string, unknown>) => Promise<{ runs: number; inserted: number }>;
   rollback: (db: unknown, options: Record<string, unknown>) => Promise<RollbackResult>;
   parseArgs: (argv: string[]) => Record<string, string | number | boolean>;
@@ -150,7 +151,7 @@ describe('seed-courses: 코스 위 더미 러닝 만들기', () => {
     expect(tight.every((r) => r.description === '호수한바퀴' || r.description === '호수두 바퀴' || r.description === '호수세 바퀴')).toBe(true);
   });
 
-  it('나이는 하루 중 언제 돌려도 35일 넘게~90일 안 됨: NEW(7일+28일)·밀도(7일) 계산 기간 밖', () => {
+  it('나이는 하루 중 언제 돌려도 35일 넘게~180일 안 됨: NEW(7일+28일)·밀도(7일) 계산 기간 밖', () => {
     expect(script.MIN_DAYS_AGO * DAY).toBeGreaterThanOrEqual(NEW_WINDOW_MS + NEW_LOOKBACK_MS);
     for (let hour = 0; hour < 24; hour += 2) {
       const now = NOW + hour * 3600 * 1000 + 17 * 60 * 1000;
@@ -166,10 +167,11 @@ describe('seed-courses: 코스 위 더미 러닝 만들기', () => {
   });
 
   it('출발은 새벽(06~09시)·저녁(19~22시), 모자랄 때만 점심(12~14시) KST이고, 러닝끼리 시간이 겹치지 않는다', () => {
-    // 코스 40개 × 2~4개: 새벽·저녁 칸(53일 × 2)을 넘겨 점심 칸까지 쓴다
-    const many = Array.from({ length: 40 }, (_, i) => ({ ...COURSES[0], id: `seoul-test-${i}` }));
+    // 코스 110개 × 2~4개: 새벽·저녁 칸(날짜 × 2)을 넘겨 점심 칸까지 쓴다
+    const days = script.MAX_DAYS_AGO - script.MIN_DAYS_AGO - 2;
+    const many = Array.from({ length: 110 }, (_, i) => ({ ...COURSES[0], id: `seoul-test-${i}` }));
     const all = script.buildRuns(many, { seed: 11, now: NOW });
-    expect(all.length).toBeGreaterThan(106);
+    expect(all.length).toBeGreaterThan(days * 2);
     const sorted = [...all].sort((a, b) => startOf(a) - startOf(b));
     for (let i = 1; i < sorted.length; i++) expect(startOf(sorted[i])).toBeGreaterThanOrEqual(sorted[i - 1].createdAt.getTime());
     const perDay = new Map<string, number>();
@@ -179,8 +181,21 @@ describe('seed-courses: 코스 위 더미 러닝 만들기', () => {
       perDay.set(kstDay(startOf(run)), (perDay.get(kstDay(startOf(run))) ?? 0) + 1);
     }
     expect(Math.max(...perDay.values())).toBeLessThanOrEqual(3);
-    // 칸이 남으면 점심은 쓰지 않는다
+    // 칸이 남으면 점심은 쓰지 않고, 날짜가 남으면 하루에 하나씩
     for (const run of runs) expect(kstHour(startOf(run)) < 12 || kstHour(startOf(run)) >= 19).toBe(true);
+    expect(new Set(runs.map((run) => kstDay(startOf(run)))).size).toBe(runs.length);
+  });
+
+  it('운영자의 기존 러닝(busy)과 시간이 겹치지 않고, 칸이 모자라면 쓰기 전에 멈춘다', () => {
+    // 기존 러닝: 아무 시드의 결과 전부를 바쁜 시간으로
+    const busy = script.buildRuns(COURSES, { seed: 99, now: NOW }).map((run) => [startOf(run), run.createdAt.getTime()] as [number, number]);
+    const placed = script.buildRuns(COURSES, { seed: 7, now: NOW, busy });
+    expect(placed).toHaveLength(runs.length);
+    for (const run of placed) {
+      for (const [from, to] of busy) expect(startOf(run) >= to || run.createdAt.getTime() <= from).toBe(true);
+    }
+    const everyDay: [number, number][] = [[NOW - script.MAX_DAYS_AGO * DAY, NOW]];
+    expect(() => script.scheduleStarts(1, 7, NOW, everyDay)).toThrow(/too_many_runs/);
   });
 
   it('지도 마커 시작점이 생기고, 설명에 금칙어가 없다', () => {
@@ -228,6 +243,8 @@ describe('seed-courses: 코스 파일 검사', () => {
   it('저장소의 코스 파일(서울·경기 52개)이 검사를 통과하고, 만든 러닝이 모두 코스 위에 있다', () => {
     const courses = script.loadCourses(file, { containsBannedWord });
     expect(courses.length).toBeGreaterThanOrEqual(50);
+    // 어떤 시드든 코스마다 최대 4개를 다 받을 칸이 있다
+    for (let seed = 1; seed <= 20; seed++) expect(() => script.scheduleStarts(courses.length * 4, seed, NOW)).not.toThrow();
     expect(new Set(courses.map((c) => c.id.split('-')[0]))).toEqual(new Set(['seoul', 'gyeonggi']));
     const byId = new Map(courses.map((c) => [c.id, c]));
     const planned = script.buildRuns(courses, { now: NOW });
@@ -273,6 +290,11 @@ function fakeDb(seedUsers: Doc[], { failInsert }: { failInsert?: string } = {}) 
   const matches = (doc: Doc, filter: Record<string, unknown>): boolean =>
     Object.entries(filter).every(([key, value]) => {
       if (key === '$or') return (value as Record<string, unknown>[]).some((f) => matches(doc, f));
+      if (value && typeof value === 'object' && ('$gte' in (value as object) || '$lte' in (value as object))) {
+        const { $gte, $lte } = value as { $gte?: Date; $lte?: Date };
+        const at = (doc[key] as Date | undefined)?.getTime();
+        return at !== undefined && ($gte === undefined || at >= $gte.getTime()) && ($lte === undefined || at <= $lte.getTime());
+      }
       if (value && typeof value === 'object' && '$in' in (value as object)) {
         const list = (value as { $in: unknown[] }).$in;
         const field = doc[key];
@@ -372,6 +394,29 @@ describe('seed-courses: DB에 넣기·지우기', () => {
       expect(idTimes.get(post._id as string)).toBe(run.createdAt);
       expect(Object.keys(post).filter((k) => k.startsWith('seed'))).toEqual([]);
     }
+  });
+
+  it('운영자의 기존 러닝과 시간이 겹치지 않게 넣는다(다른 사람 러닝은 상관없다)', async () => {
+    const plain = script.buildRuns(COURSES.slice(0, 2), { seed: 20261208, now: NOW });
+    const target = plain[0];
+    const db = fakeDb(users());
+    // 운영자의 기존 러닝을 첫 더미 러닝 시각에 두면 그 칸을 피한다
+    const elapsed = target.paceSecPerKm * target.distanceKm;
+    db.store.runs.push({ _id: 'op-real', userId: 'op', createdAt: target.createdAt, distanceKm: target.distanceKm, paceSecPerKm: target.paceSecPerKm });
+    await script.seed(db, options());
+    const seeded = db.store.runs.filter((r) => r._id !== 'op-real');
+    const busyFrom = target.createdAt.getTime() - elapsed * 1000;
+    for (const run of seeded) {
+      const end = (run.createdAt as Date).getTime();
+      const start = end - (run.paceSecPerKm as number) * (run.distanceKm as number) * 1000;
+      expect(start >= target.createdAt.getTime() || end <= busyFrom).toBe(true);
+    }
+    // 다른 사람의 러닝은 피하지 않는다: 그 시각에 다른 사람 러닝만 있으면 기존 러닝이 없을 때와 같다
+    const other = fakeDb(users());
+    other.store.runs.push({ _id: 'u1-real', userId: 'u1', createdAt: target.createdAt, distanceKm: target.distanceKm, paceSecPerKm: target.paceSecPerKm });
+    await script.seed(other, options());
+    const times = other.store.runs.filter((r) => r._id !== 'u1-real').map((r) => (r.createdAt as Date).getTime());
+    expect(times).toEqual(plain.map((run) => run.createdAt.getTime()));
   });
 
   it('같은 배치 이름·같은 시드·이미 넣은 코스면 다시 넣지 않는다', async () => {
