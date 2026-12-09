@@ -1,0 +1,3467 @@
+{
+  "description": "Stride+ 시드 코스 연구 기록. 코스 이름·경유 지점·거리는 공개 자료(sourceUrl)에서 가져왔고, 웨이포인트 좌표는 Nominatim 검색 결과나 OSM 지물(길·호수·공원 외곽선·하천 중심선)에서 잡았다. kind가 place인 점은 이름 있는 장소, shape인 점은 실제 길을 따라가게 하려고 OSM 지물에서 잡은 경유점이다. area는 웨이포인트를 Nominatim으로 역지오코딩한 시·구. 경로는 routes.json(build-routes.js), 검사는 check-routes.js",
+  "attribution": "Waypoint coordinates derived from OpenStreetMap data (© OpenStreetMap contributors, ODbL) via Nominatim and OSRM.",
+  "generatedAt": "2026-12-09T01:26:28.712Z",
+  "log": [
+    {
+      "action": "replaced",
+      "id": "seoul-anyangcheon-guro",
+      "by": "seoul-guro-olle",
+      "reason": "하천형 2코스(합수부~목감천) 4.3km가 OSM 경로로 2.6~3.6km라 길이 검사 실패. 같은 출처의 하천형 전체(10.5km)로 바꿈"
+    },
+    {
+      "action": "replaced",
+      "id": "seoul-namsan-bukcheuk",
+      "by": "seoul-namsan-dulle",
+      "reason": "북측순환로 국립극장 쪽 갈지자 길을 OSRM이 되짚어 가시가 생김(국립극장에서 시작하면 2.8km, -19%). 남산둘레길 7.5km 순환으로 바꿈"
+    },
+    {
+      "action": "replaced",
+      "id": "seoul-salgoji-oksu",
+      "by": "seoul-seoulforest",
+      "reason": "중랑천 하구 양안을 오가며 지그재그(길이 +94% 이상)"
+    },
+    {
+      "action": "replaced",
+      "id": "seoul-baebongsan",
+      "by": "seoul-hongjecheon",
+      "reason": "OSM에 배봉산 둘레길이 이어져 있지 않아 주택가로 돌아감(길이 +34~69%, 되짚기). 동대문구 대체 코스(약령시장길·장안벚꽃길)도 실패해 서대문구 홍제천을 넣음"
+    },
+    {
+      "action": "dropped",
+      "id": "seoul-ansan-jarakgil",
+      "reason": "OSM 자락길 고리가 4.4km(출처 7km). 동쪽 갈래를 넣으면 막다른 길 되짚기 발생"
+    },
+    {
+      "action": "dropped",
+      "id": "seoul-bulgwangcheon",
+      "reason": "응암역~해담는다리 편도 2km. 출처 5km와 맞지 않음(왕복으로 봐도 -21%)"
+    },
+    {
+      "action": "dropped",
+      "id": "gg-seoulgrandpark-lake",
+      "reason": "OSM 호숫가 길이 끊겨 +33% 또는 되짚기"
+    },
+    {
+      "action": "dropped",
+      "id": "gg-majang-lake",
+      "reason": "OSM 호수 둘레 1.7km뿐이고 길이 이어지지 않아 우회 비율 2.3 이상"
+    },
+    {
+      "action": "dropped",
+      "id": "gg-chudong-forest",
+      "reason": "숲길이 이어지지 않아 우회 비율 4 이상"
+    },
+    {
+      "action": "dropped",
+      "id": "gg-sangdong-lake",
+      "reason": "되짚기를 없애면 -31%"
+    },
+    {
+      "action": "dropped",
+      "id": "gg-osan-samnamgil",
+      "reason": "궐리사 들르는 길이 되짚기(180~590m), 빼면 -22%"
+    },
+    {
+      "action": "dropped",
+      "id": "seoul-metasequoia / gg-seohocheon / seoul-mongchon / gg-ansan-lakepark / seoul-jamwon-hangang / seoul-jangan-cherry / seoul-yakryeong / gg-dasan-jeongyakyong",
+      "reason": "추가 후보. 길이 ±15% 또는 되짚기 검사를 통과하지 못해 넣지 않음"
+    },
+    {
+      "action": "fixed",
+      "id": "seoul-gyeongui-forest, gg-gwanggyo-lake, gg-suwon-hwaseong",
+      "reason": "막다른 길 되짚기를 만드는 경유점 제거"
+    },
+    {
+      "action": "fixed",
+      "id": "gg-gimpo-geumbit",
+      "reason": "수로 반대편 경유점 때문에 되짚기 280m. 웨이포인트를 다시 잡음"
+    },
+    {
+      "action": "fixed",
+      "id": "seoul-ichon-hangang, gg-misa-sandtrail",
+      "reason": "웨이포인트 간격이 2.5km를 넘어 경로 위 경유점 추가(경로는 그대로)"
+    }
+  ],
+  "courses": [
+    {
+      "id": "seoul-namsan-dulle",
+      "name": "남산둘레길 (북측순환로·남측숲길)",
+      "region": "서울 중구",
+      "regionsCrossed": [
+        "서울 용산구"
+      ],
+      "type": "loop",
+      "expectedKm": 7.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/930081",
+      "sourceNote": "북측순환로(국립극장~북측순환로 입구 쉼터 약 3.4km)와 남측 숲길을 합친 남산둘레길 7.5km 순환 산책로",
+      "waypoints": [
+        {
+          "name": "국립극장",
+          "lng": 127.00029,
+          "lat": 37.555237,
+          "kind": "place",
+          "src": "OSM way 1536495749 「남산공원길」 국립극장 앞",
+          "area": "서울특별시 중구"
+        },
+        {
+          "name": "북측순환로(남산공원길)",
+          "lng": 126.996826,
+          "lat": 37.55211,
+          "kind": "shape",
+          "src": "OSM way 1536495750 시작점",
+          "area": "서울특별시 중구"
+        },
+        {
+          "name": "북측순환로 중간",
+          "lng": 126.991707,
+          "lat": 37.555998,
+          "kind": "shape",
+          "src": "OSM way 244385375 시작점",
+          "area": "서울특별시 중구"
+        },
+        {
+          "name": "북측순환로 서쪽",
+          "lng": 126.988912,
+          "lat": 37.556418,
+          "kind": "shape",
+          "src": "OSM way 1536497055 시작점",
+          "area": "서울특별시 중구"
+        },
+        {
+          "name": "북측순환로 케이블카 방면",
+          "lng": 126.985741,
+          "lat": 37.555738,
+          "kind": "shape",
+          "src": "OSM way 1536497053 시작점",
+          "area": "서울특별시 중구"
+        },
+        {
+          "name": "북측순환로 입구 쉼터(남산케이블카 앞)",
+          "lng": 126.983123,
+          "lat": 37.554527,
+          "kind": "place",
+          "src": "OSM way 1536497053 끝점",
+          "area": "서울특별시 중구"
+        },
+        {
+          "name": "남산도서관",
+          "lng": 126.982444,
+          "lat": 37.552426,
+          "kind": "place",
+          "src": "Nominatim node 14279259878",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "남산둘레길 안내표지(한남동)",
+          "lng": 126.999775,
+          "lat": 37.543411,
+          "kind": "place",
+          "src": "Nominatim node 14203366706 「남산둘레길」",
+          "area": "서울특별시 용산구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-gyeongchun-forest",
+      "name": "경춘선숲길",
+      "region": "서울 노원구",
+      "type": "one_way",
+      "expectedKm": 4.2,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/1281705",
+      "sourceNote": "1구간 월계역~공릉동도깨비시장 2.5km + 2구간 도깨비시장~구 화랑대역 1.7km",
+      "waypoints": [
+        {
+          "name": "월계역",
+          "lng": 127.058923,
+          "lat": 37.634107,
+          "kind": "place",
+          "src": "Nominatim way 477062543",
+          "area": "서울특별시 노원구"
+        },
+        {
+          "name": "경춘철교",
+          "lng": 127.064498,
+          "lat": 37.630827,
+          "kind": "place",
+          "src": "Nominatim way 1314825477",
+          "area": "서울특별시 노원구"
+        },
+        {
+          "name": "경춘선숲길(공릉동)",
+          "lng": 127.086898,
+          "lat": 37.62167,
+          "kind": "place",
+          "src": "Nominatim node 14380686054 안내표지",
+          "area": "서울특별시 노원구"
+        },
+        {
+          "name": "화랑대철도공원(구 화랑대역)",
+          "lng": 127.093209,
+          "lat": 37.624586,
+          "kind": "place",
+          "src": "Nominatim way 1188687530",
+          "area": "서울특별시 노원구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-gyeongui-forest",
+      "name": "경의선숲길",
+      "region": "서울 마포구",
+      "regionsCrossed": [
+        "서울 용산구"
+      ],
+      "type": "one_way",
+      "expectedKm": 6.3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://news.seoul.go.kr/citybuild/archives/228159",
+      "sourceNote": "용산 문화체육센터~마포구 가좌역 폐철길 공원, 총연장 6.3km",
+      "waypoints": [
+        {
+          "name": "가좌역",
+          "lng": 126.915251,
+          "lat": 37.567944,
+          "kind": "place",
+          "src": "Nominatim node 13149102788",
+          "area": "서울특별시 마포구"
+        },
+        {
+          "name": "경의선숲길 연남동 구간",
+          "lng": 126.9218,
+          "lat": 37.5616,
+          "kind": "place",
+          "src": "연남동 구간 중간(OSRM 도보 경로 위로 보정)",
+          "area": "서울특별시 마포구"
+        },
+        {
+          "name": "서강대역",
+          "lng": 126.934973,
+          "lat": 37.552492,
+          "kind": "place",
+          "src": "Nominatim way 539671808",
+          "area": "서울특별시 마포구"
+        },
+        {
+          "name": "경의선숲길 대흥동 구간",
+          "lng": 126.935317,
+          "lat": 37.552208,
+          "kind": "place",
+          "src": "Nominatim relation 8616724 중심",
+          "area": "서울특별시 마포구"
+        },
+        {
+          "name": "공덕역",
+          "lng": 126.95081,
+          "lat": 37.5435,
+          "kind": "place",
+          "src": "Nominatim node 357948380",
+          "area": "서울특별시 마포구"
+        },
+        {
+          "name": "효창공원앞역",
+          "lng": 126.961346,
+          "lat": 37.539249,
+          "kind": "place",
+          "src": "Nominatim node 10738336924",
+          "area": "서울특별시 용산구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-banpo-jamsugyo-north",
+      "name": "반포한강공원 · 잠수교 북단 코스",
+      "region": "서울 서초구",
+      "regionsCrossed": [
+        "서울 용산구"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 8.2,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2012778",
+      "sourceNote": "서울 러닝크루 「한강 북단 코스」: 반포공원 달빛광장~잠수교 북단~동작대교~한강대교(반환)~달빛광장 8.2km(왕복)",
+      "waypoints": [
+        {
+          "name": "반포한강공원 달빛광장",
+          "lng": 126.997812,
+          "lat": 37.511435,
+          "kind": "place",
+          "src": "Nominatim node 7616693663",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "잠수교",
+          "lng": 126.996307,
+          "lat": 37.514935,
+          "kind": "place",
+          "src": "Nominatim way 596516315",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "잠수교 북단",
+          "lng": 126.994644,
+          "lat": 37.519322,
+          "kind": "place",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "이촌한강공원 강변길 1",
+          "lng": 126.985165,
+          "lat": 37.515379,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "이촌한강공원 강변길 2",
+          "lng": 126.973903,
+          "lat": 37.515933,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "한강대교 북단(반환점)",
+          "lng": 126.963267,
+          "lat": 37.519693,
+          "kind": "place",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-banpo-south",
+      "name": "반포한강공원 남단 코스 (달빛광장~서울웨이브 아트센터)",
+      "region": "서울 서초구",
+      "type": "out_and_back",
+      "expectedKm": 2.8,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2012778",
+      "sourceNote": "서울 러닝크루 「한강 남단 코스」: 반포공원 달빛광장~서울웨이브 아트센터(반환)~달빛광장 2.8km(왕복)",
+      "waypoints": [
+        {
+          "name": "반포한강공원 달빛광장",
+          "lng": 126.997812,
+          "lat": 37.511435,
+          "kind": "place",
+          "src": "Nominatim node 7616693663",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "서울웨이브 아트센터(반환점)",
+          "lng": 127.006947,
+          "lat": 37.518842,
+          "kind": "place",
+          "src": "Nominatim way 847013232",
+          "area": "서울특별시 서초구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-banpo-dongjak",
+      "name": "반포~동작 한강 남단 (달빛광장~한강대교 남단)",
+      "region": "서울 동작구",
+      "regionsCrossed": [
+        "서울 서초구"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 9,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://hangang.seoul.go.kr/www/eventMng/detail.do?evntSn=393&mid=538",
+      "sourceNote": "7979 서울 러닝크루 반포 권역(달빛광장 출발) 4주차 미들런 9.0km: 동작대교~한강대교 반환 구간",
+      "waypoints": [
+        {
+          "name": "반포한강공원 달빛광장",
+          "lng": 126.997812,
+          "lat": 37.511435,
+          "kind": "place",
+          "src": "Nominatim node 7616693663",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "반포·동작 강변길 0",
+          "lng": 126.995209,
+          "lat": 37.509684,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "반포·동작 강변길 1",
+          "lng": 126.981239,
+          "lat": 37.505514,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "반포·동작 강변길 2",
+          "lng": 126.968956,
+          "lat": 37.508065,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "한강대교 남단(반환점)",
+          "lng": 126.958702,
+          "lat": 37.51286,
+          "kind": "place",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 동작구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-nodeul",
+      "name": "반포~노들섬 (달빛광장~한강대교~노들섬)",
+      "region": "서울 용산구",
+      "regionsCrossed": [
+        "서울 서초구",
+        "서울 동작구"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 10,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://hangang.seoul.go.kr/www/eventMng/detail.do?evntSn=393&mid=538",
+      "sourceNote": "7979 서울 러닝크루 반포 권역(달빛광장 출발) 2주차 롱런 10.0km: 동작대교~한강대교~노들섬 반환",
+      "waypoints": [
+        {
+          "name": "반포한강공원 달빛광장",
+          "lng": 126.997812,
+          "lat": 37.511435,
+          "kind": "place",
+          "src": "Nominatim node 7616693663",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "반포·동작 강변길 0",
+          "lng": 126.995209,
+          "lat": 37.509684,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "반포·동작 강변길 1",
+          "lng": 126.981606,
+          "lat": 37.50558,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "반포·동작 강변길 2",
+          "lng": 126.969325,
+          "lat": 37.50794,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "한강대교 남단",
+          "lng": 126.959252,
+          "lat": 37.512626,
+          "kind": "place",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "노들섬(반환점)",
+          "lng": 126.9586,
+          "lat": 37.5176,
+          "kind": "place",
+          "src": "Nominatim way 270343281 노들섬",
+          "area": "서울특별시 용산구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-yeouido-loop",
+      "name": "여의도 한 바퀴",
+      "region": "서울 영등포구",
+      "type": "loop",
+      "expectedKm": 8.4,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2012737",
+      "sourceNote": "서울 러너스데이 8.4km: 서강대교~국회의사당 둔치주차장~샛강길~서울교~63스퀘어를 돌아 원점 회귀",
+      "waypoints": [
+        {
+          "name": "여의나루역 이벤트광장 부근",
+          "lng": 126.93248,
+          "lat": 37.529423,
+          "kind": "place",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 1",
+          "lng": 126.936754,
+          "lat": 37.525965,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 2",
+          "lng": 126.940938,
+          "lat": 37.522937,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 3",
+          "lng": 126.94342,
+          "lat": 37.519084,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 5",
+          "lng": 126.932021,
+          "lat": 37.516437,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 6",
+          "lng": 126.926243,
+          "lat": 37.516487,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 7",
+          "lng": 126.92076,
+          "lat": 37.518411,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 9",
+          "lng": 126.91336,
+          "lat": 37.525537,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 11",
+          "lng": 126.909956,
+          "lat": 37.5342,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 13",
+          "lng": 126.915836,
+          "lat": 37.534841,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 14",
+          "lng": 126.921753,
+          "lat": 37.533703,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도 둘레 15",
+          "lng": 126.927351,
+          "lat": 37.53191,
+          "kind": "shape",
+          "src": "OSM 여의도 섬 외곽선(relation 18367968) 45m 안쪽",
+          "area": "서울특별시 영등포구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-yeouido-park-loop",
+      "name": "여의도공원 루프",
+      "region": "서울 영등포구",
+      "type": "loop",
+      "expectedKm": 2.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2012778",
+      "sourceNote": "서울 러닝크루 초보자용 「여의도공원 루프 코스」 2.5km",
+      "waypoints": [
+        {
+          "name": "여의도공원 둘레 1",
+          "lng": 126.91694,
+          "lat": 37.522983,
+          "kind": "shape",
+          "src": "OSM 여의도공원(way 682334253) 경계 60m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도공원 둘레 2",
+          "lng": 126.921911,
+          "lat": 37.526084,
+          "kind": "shape",
+          "src": "OSM 여의도공원(way 682334253) 경계 60m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도공원 둘레 3",
+          "lng": 126.927007,
+          "lat": 37.529251,
+          "kind": "shape",
+          "src": "OSM 여의도공원(way 682334253) 경계 60m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도공원 둘레 4",
+          "lng": 126.925582,
+          "lat": 37.527708,
+          "kind": "shape",
+          "src": "OSM 여의도공원(way 682334253) 경계 60m 안쪽",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "여의도공원 둘레 5",
+          "lng": 126.920488,
+          "lat": 37.524501,
+          "kind": "shape",
+          "src": "OSM 여의도공원(way 682334253) 경계 60m 안쪽",
+          "area": "서울특별시 영등포구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-ttukseom-gwangjin",
+      "name": "뚝섬한강공원 · 광진교~청담대교",
+      "region": "서울 광진구",
+      "type": "one_way",
+      "expectedKm": 5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/1279471",
+      "sourceNote": "광나루 쪽 출발점(광진교)에서 청담대교 북단까지 약 5km, 광진교·천호대교·올림픽대교·잠실철교·잠실대교·청담대교",
+      "waypoints": [
+        {
+          "name": "광진교 북단",
+          "lng": 127.109758,
+          "lat": 37.546683,
+          "kind": "place",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 광진구"
+        },
+        {
+          "name": "뚝섬한강공원 강변길 1",
+          "lng": 127.100655,
+          "lat": 37.53773,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 광진구"
+        },
+        {
+          "name": "뚝섬한강공원 강변길 2",
+          "lng": 127.090669,
+          "lat": 37.529553,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 광진구"
+        },
+        {
+          "name": "뚝섬한강공원 강변길 3",
+          "lng": 127.078818,
+          "lat": 37.526861,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 광진구"
+        },
+        {
+          "name": "청담대교 북단(뚝섬유원지역)",
+          "lng": 127.065527,
+          "lat": 37.529517,
+          "kind": "place",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 광진구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-cheonggyecheon",
+      "name": "청계천 (청계광장~고산자교)",
+      "region": "서울 종로구",
+      "regionsCrossed": [
+        "서울 중구",
+        "서울 동대문구",
+        "서울 성동구"
+      ],
+      "type": "one_way",
+      "expectedKm": 5.84,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.sisul.or.kr/open_content/cheonggye/intro/summary.jsp",
+      "sourceNote": "청계천 복원연장 5.84km, 마지막 다리 고산자교(서울시설공단)",
+      "waypoints": [
+        {
+          "name": "청계광장",
+          "lng": 126.978605,
+          "lat": 37.569252,
+          "kind": "place",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 1",
+          "lng": 126.984187,
+          "lat": 37.568776,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 2",
+          "lng": 126.989645,
+          "lat": 37.568236,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 3",
+          "lng": 126.995211,
+          "lat": 37.568645,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 4",
+          "lng": 127.000687,
+          "lat": 37.569472,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 5",
+          "lng": 127.006282,
+          "lat": 37.569753,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 6",
+          "lng": 127.011878,
+          "lat": 37.569862,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 7",
+          "lng": 127.01732,
+          "lat": 37.570275,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 8",
+          "lng": 127.022449,
+          "lat": 37.571996,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 종로구"
+        },
+        {
+          "name": "청계천 산책로 9",
+          "lng": 127.027756,
+          "lat": 37.570541,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 동대문구"
+        },
+        {
+          "name": "청계천 산책로 10",
+          "lng": 127.032859,
+          "lat": 37.570491,
+          "kind": "shape",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 동대문구"
+        },
+        {
+          "name": "고산자교",
+          "lng": 127.037804,
+          "lat": 37.572458,
+          "kind": "place",
+          "src": "OSM 청계천 물길 중심선 12m 북쪽",
+          "area": "서울특별시 동대문구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-seokchon-lake",
+      "name": "석촌호수 둘레길",
+      "region": "서울 송파구",
+      "type": "loop",
+      "expectedKm": 2.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2017970",
+      "sourceNote": "석촌호수(동호·서호)를 감싼 약 2.5km 산책로",
+      "waypoints": [
+        {
+          "name": "석촌호수 산책로 1",
+          "lng": 127.097554,
+          "lat": 37.507381,
+          "kind": "shape",
+          "src": "OSM 석촌호수(relation 9856886) 외곽 35m 샘플",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "석촌호수 산책로 2",
+          "lng": 127.10156,
+          "lat": 37.510519,
+          "kind": "shape",
+          "src": "OSM 석촌호수(relation 9856886) 외곽 35m 샘플",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "석촌호수 산책로 3",
+          "lng": 127.10468,
+          "lat": 37.512219,
+          "kind": "shape",
+          "src": "OSM 석촌호수(relation 9856886) 외곽 35m 샘플",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "석촌호수 산책로 4",
+          "lng": 127.106458,
+          "lat": 37.510744,
+          "kind": "shape",
+          "src": "OSM 석촌호수(relation 9856886) 외곽 35m 샘플",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "석촌호수 산책로 5",
+          "lng": 127.10317,
+          "lat": 37.508751,
+          "kind": "shape",
+          "src": "OSM 석촌호수(relation 9856886) 외곽 35m 샘플",
+          "area": "서울특별시 송파구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-seongnaecheon",
+      "name": "송파둘레길 성내천 구간",
+      "region": "서울 송파구",
+      "type": "one_way",
+      "expectedKm": 6,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2009443",
+      "sourceNote": "송파둘레길 21km 중 1코스 성내천 6km",
+      "waypoints": [
+        {
+          "name": "성내천 상류(거여동)",
+          "lng": 127.147088,
+          "lat": 37.501044,
+          "kind": "place",
+          "src": "OSM 성내천 물길 중심선에서 15m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "성내천 산책로 1",
+          "lng": 127.136775,
+          "lat": 37.505734,
+          "kind": "shape",
+          "src": "OSM 성내천 물길 중심선에서 15m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "성내천 산책로 2",
+          "lng": 127.13067,
+          "lat": 37.517538,
+          "kind": "shape",
+          "src": "OSM 성내천 물길 중심선에서 15m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "성내천 산책로 3",
+          "lng": 127.119597,
+          "lat": 37.52431,
+          "kind": "shape",
+          "src": "OSM 성내천 물길 중심선에서 15m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 송파구"
+        },
+        {
+          "name": "성내천 하류(한강 합류부 앞)",
+          "lng": 127.102999,
+          "lat": 37.523998,
+          "kind": "place",
+          "src": "OSM 성내천 물길 중심선에서 15m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 송파구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-dreamforest",
+      "name": "북서울꿈의숲 둘레길",
+      "region": "서울 강북구",
+      "type": "loop",
+      "expectedKm": 4.4,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2009567",
+      "sourceNote": "1시간 코스, 북서울꿈의숲 둘레길 4.4km",
+      "waypoints": [
+        {
+          "name": "북서울꿈의숲 둘레 1",
+          "lng": 127.037345,
+          "lat": 37.623662,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 2",
+          "lng": 127.040053,
+          "lat": 37.623152,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 3",
+          "lng": 127.040987,
+          "lat": 37.622967,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 4",
+          "lng": 127.043443,
+          "lat": 37.621306,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 5",
+          "lng": 127.043915,
+          "lat": 37.620803,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 6",
+          "lng": 127.044925,
+          "lat": 37.619908,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 7",
+          "lng": 127.044442,
+          "lat": 37.618829,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 성북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 8",
+          "lng": 127.043392,
+          "lat": 37.617927,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 성북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 9",
+          "lng": 127.042645,
+          "lat": 37.618992,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 10",
+          "lng": 127.04322,
+          "lat": 37.619321,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 11",
+          "lng": 127.042129,
+          "lat": 37.619612,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 12",
+          "lng": 127.041579,
+          "lat": 37.620068,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 13",
+          "lng": 127.040507,
+          "lat": 37.620613,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 14",
+          "lng": 127.039551,
+          "lat": 37.621313,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 15",
+          "lng": 127.038835,
+          "lat": 37.62152,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        },
+        {
+          "name": "북서울꿈의숲 둘레 16",
+          "lng": 127.037312,
+          "lat": 37.622332,
+          "kind": "shape",
+          "src": "OSM 북서울 꿈의 숲(way 485047329) 경계 40m 바깥 샘플",
+          "area": "서울특별시 강북구"
+        }
+      ],
+      "regionsCrossed": [
+        "서울 성북구"
+      ]
+    },
+    {
+      "id": "seoul-yangjaecheon-gangnam",
+      "name": "양재천 (영동2교~탄천 합류부)",
+      "region": "서울 강남구",
+      "regionsCrossed": [
+        "서울 서초구"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 7,
+      "expectedKmBasis": "source x2",
+      "sourceUrl": "https://www.gangnam.go.kr/board/B_000031/1071605/view.do?mid=ID01",
+      "sourceNote": "탄천합류부(대치동 인근)~영동2교 양재천 둔치길 좌우 각 3.5km(편도). 왕복 7.0km",
+      "waypoints": [
+        {
+          "name": "영동2교",
+          "lng": 127.043776,
+          "lat": 37.479875,
+          "kind": "place",
+          "src": "OSM 양재천 물길 중심선에서 25m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 서초구"
+        },
+        {
+          "name": "양재천 둔치길 1",
+          "lng": 127.055152,
+          "lat": 37.4871,
+          "kind": "shape",
+          "src": "OSM 양재천 물길 중심선에서 25m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 강남구"
+        },
+        {
+          "name": "양재천 둔치길 2",
+          "lng": 127.068479,
+          "lat": 37.491232,
+          "kind": "shape",
+          "src": "OSM 양재천 물길 중심선에서 25m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 강남구"
+        },
+        {
+          "name": "양재천·탄천 합류부(반환점)",
+          "lng": 127.072967,
+          "lat": 37.501028,
+          "kind": "place",
+          "src": "OSM 양재천 물길 중심선에서 25m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 강남구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-jungnang-rose",
+      "name": "중랑천 장미터널 (월릉교~장평교)",
+      "region": "서울 중랑구",
+      "regionsCrossed": [
+        "서울 노원구",
+        "서울 동대문구"
+      ],
+      "type": "one_way",
+      "expectedKm": 5.15,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/872408",
+      "sourceNote": "중랑천 제방 장미터널, 장평교~월릉교 약 5.15km",
+      "waypoints": [
+        {
+          "name": "월릉교",
+          "lng": 127.071856,
+          "lat": 37.616237,
+          "kind": "place",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 노원구"
+        },
+        {
+          "name": "중랑천 장미터널 둑길 1",
+          "lng": 127.07206,
+          "lat": 37.608462,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 중랑구"
+        },
+        {
+          "name": "중랑천 장미터널 둑길 2",
+          "lng": 127.072666,
+          "lat": 37.600664,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 중랑구"
+        },
+        {
+          "name": "중랑천 장미터널 둑길 3",
+          "lng": 127.070373,
+          "lat": 37.593759,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 중랑구"
+        },
+        {
+          "name": "중랑천 장미터널 둑길 4",
+          "lng": 127.073138,
+          "lat": 37.586559,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 중랑구"
+        },
+        {
+          "name": "중랑천 장미터널 둑길 5",
+          "lng": 127.078107,
+          "lat": 37.579725,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 중랑구"
+        },
+        {
+          "name": "장평교",
+          "lng": 127.078813,
+          "lat": 37.571907,
+          "kind": "place",
+          "src": "OSM 중랑천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 중랑구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-seongbukcheon",
+      "name": "성북천 (분수마루~고산자교)",
+      "region": "서울 성북구",
+      "regionsCrossed": [
+        "서울 동대문구",
+        "서울 종로구",
+        "서울 성동구"
+      ],
+      "type": "one_way",
+      "expectedKm": 4.7,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2004769",
+      "sourceNote": "성북천 분수마루~청계천 고산자교 약 4.7km 걷기 코스",
+      "waypoints": [
+        {
+          "name": "성북천 분수마루(한성대입구역)",
+          "lng": 127.0072,
+          "lat": 37.5884,
+          "kind": "place",
+          "src": "한성대입구역(Nominatim node 5194568309) 옆 성북천 상류 광장",
+          "area": "서울특별시 성북구"
+        },
+        {
+          "name": "성북천(삼선동)",
+          "lng": 127.009689,
+          "lat": 37.588761,
+          "kind": "place",
+          "src": "Nominatim way 416291900 「성북천」",
+          "area": "서울특별시 성북구"
+        },
+        {
+          "name": "성북구청",
+          "lng": 127.016733,
+          "lat": 37.58944,
+          "kind": "place",
+          "src": "Nominatim way 416453500",
+          "area": "서울특별시 성북구"
+        },
+        {
+          "name": "안암2교",
+          "lng": 127.024378,
+          "lat": 37.579172,
+          "kind": "place",
+          "src": "Nominatim way 183521125",
+          "area": "서울특별시 성북구"
+        },
+        {
+          "name": "성북천교(청계천 합류부)",
+          "lng": 127.027764,
+          "lat": 37.570725,
+          "kind": "place",
+          "src": "Nominatim way 183521245",
+          "area": "서울특별시 동대문구"
+        },
+        {
+          "name": "고산자교",
+          "lng": 127.0378,
+          "lat": 37.5722,
+          "kind": "place",
+          "src": "Nominatim way 1420100027",
+          "area": "서울특별시 성동구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-boramae",
+      "name": "보라매공원 둘레길",
+      "region": "서울 동작구",
+      "regionsCrossed": [
+        "서울 관악구"
+      ],
+      "type": "loop",
+      "expectedKm": 3.3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2001274",
+      "sourceNote": "스스로 공원탐방 3코스: 북동산~와우산, 공원 한 바퀴 3.3km",
+      "waypoints": [
+        {
+          "name": "보라매공원 둘레 1",
+          "lng": 126.915863,
+          "lat": 37.49159,
+          "kind": "shape",
+          "src": "OSM 보라매공원(way 286555214) 경계 100m 안쪽 샘플",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "보라매공원 둘레 2",
+          "lng": 126.9194,
+          "lat": 37.495521,
+          "kind": "shape",
+          "src": "OSM 보라매공원(way 286555214) 경계 100m 안쪽 샘플",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "보라매공원 둘레 3",
+          "lng": 126.923776,
+          "lat": 37.494171,
+          "kind": "shape",
+          "src": "OSM 보라매공원(way 286555214) 경계 100m 안쪽 샘플",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "보라매공원 둘레 4",
+          "lng": 126.925948,
+          "lat": 37.494078,
+          "kind": "shape",
+          "src": "OSM 보라매공원(way 286555214) 경계 100m 안쪽 샘플",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "보라매공원 둘레 5",
+          "lng": 126.922035,
+          "lat": 37.492745,
+          "kind": "shape",
+          "src": "OSM 보라매공원(way 286555214) 경계 100m 안쪽 샘플",
+          "area": "서울특별시 동작구"
+        },
+        {
+          "name": "보라매공원 둘레 6",
+          "lng": 126.919153,
+          "lat": 37.491288,
+          "kind": "shape",
+          "src": "OSM 보라매공원(way 286555214) 경계 100m 안쪽 샘플",
+          "area": "서울특별시 동작구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-ichon-hangang",
+      "name": "이촌한강공원 (중랑천교~원효대교)",
+      "region": "서울 용산구",
+      "regionsCrossed": [
+        "서울 성동구"
+      ],
+      "type": "one_way",
+      "expectedKm": 10.2,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://hangang.seoul.go.kr/archives/46695",
+      "sourceNote": "이촌한강공원 길이 10.2km(중랑천교~원효대교 강변북단)",
+      "waypoints": [
+        {
+          "name": "중랑천교 부근 강변",
+          "lng": 127.031596,
+          "lat": 37.544633,
+          "kind": "place",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 성동구"
+        },
+        {
+          "name": "이촌한강공원 경유점",
+          "lng": 127.017657,
+          "lat": 37.539419,
+          "kind": "shape",
+          "src": "OSRM 도보 경로가 지나는 OSM 길 위 점(웨이포인트 간격 보정)",
+          "area": "서울특별시 성동구"
+        },
+        {
+          "name": "이촌한강공원 강변길 1",
+          "lng": 127.006832,
+          "lat": 37.527963,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "이촌한강공원 강변길 2",
+          "lng": 126.987563,
+          "lat": 37.515839,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "이촌한강공원 강변길 3",
+          "lng": 126.965254,
+          "lat": 37.518919,
+          "kind": "shape",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        },
+        {
+          "name": "원효대교 북단",
+          "lng": 126.948887,
+          "lat": 37.532427,
+          "kind": "place",
+          "src": "OSM 한강북자전거길 위 점",
+          "area": "서울특별시 용산구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-seoulforest",
+      "name": "서울숲 조깅 코스",
+      "region": "서울 성동구",
+      "type": "loop",
+      "expectedKm": 2.4,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.allurekorea.com/2022/11/02/%EB%89%B4%EC%9A%95-%EC%84%BC%ED%8A%B8%EB%9F%B4%ED%8C%8C%ED%81%AC-%EB%B6%80%EB%9F%BD%EC%A7%80-%EC%95%8A%EC%9D%80-%EC%84%9C%EC%9A%B8-%EC%A1%B0%EA%B9%85-%EC%BD%94%EC%8A%A4-5/",
+      "sourceNote": "서울숲 조깅 코스 A 1.2km·B 2.4km 중 B코스(웨이포인트는 서울숲 경계 안쪽에서 잡음)",
+      "waypoints": [
+        {
+          "name": "서울숲 둘레 1",
+          "lng": 127.031463,
+          "lat": 37.542769,
+          "kind": "shape",
+          "src": "OSM 서울숲(relation 17338887) 경계 80m 안쪽",
+          "area": "서울특별시 성동구"
+        },
+        {
+          "name": "서울숲 둘레 6",
+          "lng": 127.041377,
+          "lat": 37.543351,
+          "kind": "shape",
+          "src": "OSM 서울숲(relation 17338887) 경계 80m 안쪽",
+          "area": "서울특별시 성동구"
+        },
+        {
+          "name": "서울숲 둘레 8",
+          "lng": 127.037364,
+          "lat": 37.541115,
+          "kind": "shape",
+          "src": "OSM 서울숲(relation 17338887) 경계 80m 안쪽",
+          "area": "서울특별시 성동구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-godeokcheon",
+      "name": "강동 고덕천 코스 (암사~게내수변공원)",
+      "region": "서울 강동구",
+      "type": "one_way",
+      "expectedKm": 8,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.gangdong.go.kr/web/newportal/bbs/b_068/156090",
+      "sourceNote": "강동산책길 고덕천 코스(8km): 암사역사공원역~암사초록길~고덕수변생태공원~고덕천~게내수변공원 3호(상일리 만세광장)",
+      "waypoints": [
+        {
+          "name": "암사역사공원역",
+          "lng": 127.138168,
+          "lat": 37.557446,
+          "kind": "place",
+          "src": "Nominatim node 13890054401",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "암사초록길",
+          "lng": 127.126495,
+          "lat": 37.559342,
+          "kind": "place",
+          "src": "Nominatim way 1473271521",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "한강 남안 강변길 0",
+          "lng": 127.127678,
+          "lat": 37.561567,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "한강 남안 강변길 1",
+          "lng": 127.134541,
+          "lat": 37.566236,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "한강 남안 강변길 2",
+          "lng": 127.145163,
+          "lat": 37.566801,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "한강 남안 강변길 3",
+          "lng": 127.157107,
+          "lat": 37.570015,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "고덕수변생태공원 앞 고덕천",
+          "lng": 127.159235,
+          "lat": 37.569843,
+          "kind": "place",
+          "src": "OSM 고덕천 물길 중심선 15m 옆",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "고덕천 산책로 1",
+          "lng": 127.16889,
+          "lat": 37.565098,
+          "kind": "shape",
+          "src": "OSM 고덕천 물길 중심선 15m 옆",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "고덕천 산책로 2",
+          "lng": 127.172076,
+          "lat": 37.557969,
+          "kind": "shape",
+          "src": "OSM 고덕천 물길 중심선 15m 옆",
+          "area": "서울특별시 강동구"
+        },
+        {
+          "name": "게내수변공원 3호(상일리 만세광장)",
+          "lng": 127.173909,
+          "lat": 37.548986,
+          "kind": "place",
+          "src": "OSM 고덕천 물길 중심선 15m 옆",
+          "area": "서울특별시 강동구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-dorimcheon",
+      "name": "도림천 (서울대 정문~봉천천 합류부)",
+      "region": "서울 관악구",
+      "type": "one_way",
+      "expectedKm": 4.3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2004663",
+      "sourceNote": "상류부 서울대 정문~동방1교 1.3km + 동방1교~봉천천 합류부 산책로 3km",
+      "waypoints": [
+        {
+          "name": "서울대학교 정문 앞 도림천",
+          "lng": 126.947312,
+          "lat": 37.467095,
+          "kind": "place",
+          "src": "OSM 도림천 물길 중심선에서 12m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 관악구"
+        },
+        {
+          "name": "도림천 산책로 1",
+          "lng": 126.934703,
+          "lat": 37.471162,
+          "kind": "shape",
+          "src": "OSM 도림천 물길 중심선에서 12m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 관악구"
+        },
+        {
+          "name": "도림천 산책로 2",
+          "lng": 126.932222,
+          "lat": 37.478304,
+          "kind": "shape",
+          "src": "OSM 도림천 물길 중심선에서 12m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 관악구"
+        },
+        {
+          "name": "봉천천 합류부",
+          "lng": 126.922479,
+          "lat": 37.487288,
+          "kind": "place",
+          "src": "OSM 도림천 물길 중심선에서 12m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 관악구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-guro-olle",
+      "name": "구로올레길 하천형 (도림천·안양천·목감천)",
+      "region": "서울 구로구",
+      "regionsCrossed": [
+        "서울 영등포구",
+        "서울 양천구",
+        "경기 광명시"
+      ],
+      "type": "one_way",
+      "expectedKm": 10.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.guro.go.kr/www/contents.do?key=2988",
+      "sourceNote": "하천형 3개 코스 10.5km: 구로1교~안양천 합수부 3.7km, 합수부~목감천 시점 4.3km, 목감천 시점~개명교 2.5km",
+      "waypoints": [
+        {
+          "name": "구로1교",
+          "lng": 126.897853,
+          "lat": 37.487604,
+          "kind": "place",
+          "src": "OSM 도림천 중심선 12m 옆",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "도림천 산책로 1",
+          "lng": 126.893595,
+          "lat": 37.49837,
+          "kind": "shape",
+          "src": "OSM 도림천 중심선 12m 옆",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "도림천 산책로 2",
+          "lng": 126.892214,
+          "lat": 37.509474,
+          "kind": "shape",
+          "src": "OSM 도림천 중심선 12m 옆",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "도림천 산책로 3",
+          "lng": 126.880873,
+          "lat": 37.516176,
+          "kind": "shape",
+          "src": "OSM 도림천 중심선 12m 옆",
+          "area": "서울특별시 구로구"
+        },
+        {
+          "name": "안양천 동안 산책로 0",
+          "lng": 126.873155,
+          "lat": 37.505697,
+          "kind": "shape",
+          "src": "OSM 안양천 중심선 70m 동쪽",
+          "area": "서울특별시 양천구"
+        },
+        {
+          "name": "목감천 합류부",
+          "lng": 126.870468,
+          "lat": 37.496496,
+          "kind": "place",
+          "src": "OSM 안양천 중심선 70m 동쪽",
+          "area": "서울특별시 구로구"
+        },
+        {
+          "name": "목감천 산책로 0",
+          "lng": 126.859997,
+          "lat": 37.488088,
+          "kind": "shape",
+          "src": "OSM 목감천 중심선 20m 옆",
+          "area": "경기도 광명시 광명1동"
+        },
+        {
+          "name": "개명교",
+          "lng": 126.850488,
+          "lat": 37.481362,
+          "kind": "place",
+          "src": "OSM 목감천 중심선 20m 옆",
+          "area": "경기도 광명시 광명3동"
+        }
+      ]
+    },
+    {
+      "id": "seoul-dobong-jungnangcheon",
+      "name": "도봉 중랑천 산책길 (서울창포원~창동)",
+      "region": "서울 도봉구",
+      "regionsCrossed": [
+        "서울 노원구"
+      ],
+      "type": "one_way",
+      "expectedKm": 5.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://view.asiae.co.kr/article/2024112007391676833",
+      "sourceNote": "창포원에서 창동주공17단지까지 중랑천을 바라보며 걷는 약 5.5km 산책길",
+      "waypoints": [
+        {
+          "name": "서울창포원",
+          "lng": 127.047935,
+          "lat": 37.689387,
+          "kind": "place",
+          "src": "Nominatim way 303964376",
+          "area": "서울특별시 도봉구"
+        },
+        {
+          "name": "중랑천 서안 산책길 0",
+          "lng": 127.049557,
+          "lat": 37.687414,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 70m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 도봉구"
+        },
+        {
+          "name": "중랑천 서안 산책길 1",
+          "lng": 127.050274,
+          "lat": 37.679823,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 70m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 도봉구"
+        },
+        {
+          "name": "중랑천 서안 산책길 2",
+          "lng": 127.048143,
+          "lat": 37.671425,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 70m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 도봉구"
+        },
+        {
+          "name": "중랑천 서안 산책길 3",
+          "lng": 127.050473,
+          "lat": 37.663265,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 70m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 도봉구"
+        },
+        {
+          "name": "중랑천 서안 산책길 4",
+          "lng": 127.053238,
+          "lat": 37.655167,
+          "kind": "shape",
+          "src": "OSM 중랑천 물길 중심선에서 70m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 도봉구"
+        },
+        {
+          "name": "창동주공17단지 앞 중랑천",
+          "lng": 127.054883,
+          "lat": 37.646706,
+          "kind": "place",
+          "src": "OSM 중랑천 물길 중심선에서 70m 오른쪽(진행 방향 기준)",
+          "area": "서울특별시 도봉구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-anyangcheon-lower",
+      "name": "서울둘레길 14코스 안양천 하류 (구일역~가양대교 남단)",
+      "region": "서울 양천구",
+      "regionsCrossed": [
+        "서울 구로구",
+        "서울 강서구",
+        "서울 영등포구"
+      ],
+      "type": "one_way",
+      "expectedKm": 10.2,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2011301",
+      "sourceNote": "구일역~가양대교 남단 10.2km, 안양천 벚꽃길을 따라 걷는 코스",
+      "waypoints": [
+        {
+          "name": "구일역 앞 안양천",
+          "lng": 126.869398,
+          "lat": 37.499179,
+          "kind": "place",
+          "src": "OSM 안양천 물길 중심선에서 50m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 구로구"
+        },
+        {
+          "name": "안양천 서안 산책로 1",
+          "lng": 126.875129,
+          "lat": 37.511209,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 50m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 양천구"
+        },
+        {
+          "name": "안양천 서안 산책로 2",
+          "lng": 126.879223,
+          "lat": 37.52283,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 50m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "안양천 서안 산책로 3",
+          "lng": 126.888546,
+          "lat": 37.532206,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 50m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 양천구"
+        },
+        {
+          "name": "안양천 서안 산책로 4",
+          "lng": 126.884591,
+          "lat": 37.543696,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 50m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 영등포구"
+        },
+        {
+          "name": "안양천 서안 산책로 5",
+          "lng": 126.876264,
+          "lat": 37.554666,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 50m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "한강 남안 강변길 0",
+          "lng": 126.874017,
+          "lat": 37.555997,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "한강 남안 강변길 1",
+          "lng": 126.867999,
+          "lat": 37.560636,
+          "kind": "shape",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "가양대교 남단",
+          "lng": 126.861094,
+          "lat": 37.564674,
+          "kind": "place",
+          "src": "OSM 한강남자전거길 위 점",
+          "area": "서울특별시 강서구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-botanic-park",
+      "name": "서울식물원 한 바퀴",
+      "region": "서울 강서구",
+      "type": "loop",
+      "expectedKm": 4.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2019364",
+      "sourceNote": "서울식물원 「쉬엄쉬엄 모닝」 걷고 뛰는 코스 1·2·2.5·4.5km 중 4.5km(웨이포인트는 식물원 경계 안쪽에서 잡음)",
+      "waypoints": [
+        {
+          "name": "서울식물원 둘레 1",
+          "lng": 126.82867,
+          "lat": 37.564479,
+          "kind": "shape",
+          "src": "OSM 서울식물원(way 465318366) 경계 80m 안쪽 샘플",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "서울식물원 둘레 2",
+          "lng": 126.832228,
+          "lat": 37.569666,
+          "kind": "shape",
+          "src": "OSM 서울식물원(way 465318366) 경계 80m 안쪽 샘플",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "서울식물원 둘레 3",
+          "lng": 126.834126,
+          "lat": 37.575142,
+          "kind": "shape",
+          "src": "OSM 서울식물원(way 465318366) 경계 80m 안쪽 샘플",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "서울식물원 둘레 4",
+          "lng": 126.83674,
+          "lat": 37.577009,
+          "kind": "shape",
+          "src": "OSM 서울식물원(way 465318366) 경계 80m 안쪽 샘플",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "서울식물원 둘레 5",
+          "lng": 126.836667,
+          "lat": 37.571446,
+          "kind": "shape",
+          "src": "OSM 서울식물원(way 465318366) 경계 80m 안쪽 샘플",
+          "area": "서울특별시 강서구"
+        },
+        {
+          "name": "서울식물원 둘레 6",
+          "lng": 126.833251,
+          "lat": 37.565919,
+          "kind": "shape",
+          "src": "OSM 서울식물원(way 465318366) 경계 80m 안쪽 샘플",
+          "area": "서울특별시 강서구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-geumcheon-anyangcheon",
+      "name": "금천 안양천 장미원길 (금천구청역~석수역)",
+      "region": "서울 금천구",
+      "regionsCrossed": [
+        "경기 광명시",
+        "경기 안양시 만안구"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 5,
+      "expectedKmBasis": "estimate",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2020132",
+      "sourceNote": "금천한내장미원(금천구청역~석수역 구간). 출처에 코스 거리가 없어 expectedKm는 추정",
+      "waypoints": [
+        {
+          "name": "금천구청역 앞 안양천",
+          "lng": 126.892599,
+          "lat": 37.456868,
+          "kind": "place",
+          "src": "OSM 안양천 물길 중심선에서 70m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 금천구"
+        },
+        {
+          "name": "안양천 동안 장미원길 1",
+          "lng": 126.895812,
+          "lat": 37.450384,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 70m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 금천구"
+        },
+        {
+          "name": "안양천 동안 장미원길 2",
+          "lng": 126.898762,
+          "lat": 37.443849,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 70m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 금천구"
+        },
+        {
+          "name": "석수역 앞 안양천(반환점)",
+          "lng": 126.901042,
+          "lat": 37.436964,
+          "kind": "place",
+          "src": "OSM 안양천 물길 중심선에서 70m 왼쪽(진행 방향 기준)",
+          "area": "서울특별시 금천구"
+        }
+      ]
+    },
+    {
+      "id": "seoul-hongjecheon",
+      "name": "홍제천 (인공폭포~홍지문)",
+      "region": "서울 서대문구",
+      "regionsCrossed": [
+        "서울 종로구"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 7,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://mediahub.seoul.go.kr/archives/2008211",
+      "sourceNote": "홍제천 인공폭포에서 상류 홍지문까지 3.5km, 왕복 7km 산책로",
+      "waypoints": [
+        {
+          "name": "홍제천 인공폭포(홍제폭포)",
+          "lng": 126.9364,
+          "lat": 37.5815,
+          "kind": "place",
+          "src": "Nominatim 「홍제폭포」 정류장들(node 13700490908·357941841) 사이 홍제천",
+          "area": "서울특별시 서대문구"
+        },
+        {
+          "name": "홍제천 산책로 0",
+          "lng": 126.946022,
+          "lat": 37.59337,
+          "kind": "shape",
+          "src": "OSM 홍제천 중심선 10m 옆",
+          "area": "서울특별시 서대문구"
+        },
+        {
+          "name": "홍제천 산책로 1",
+          "lng": 126.956424,
+          "lat": 37.597467,
+          "kind": "shape",
+          "src": "OSM 홍제천 중심선 10m 옆",
+          "area": "서울특별시 서대문구"
+        },
+        {
+          "name": "홍지문 및 탕춘대성(반환점)",
+          "lng": 126.956584,
+          "lat": 37.598782,
+          "kind": "place",
+          "src": "Nominatim way 334288429",
+          "area": "서울특별시 서대문구"
+        }
+      ]
+    },
+    {
+      "id": "gg-gwanggyo-lake",
+      "name": "광교호수공원 (원천·신대호수 순환)",
+      "region": "경기 수원시 영통구",
+      "type": "loop",
+      "expectedKm": 6.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.suwon.go.kr/sw-www/sw-suwonpark/sw-suwonpark-04/sw-suwonpark-04-03.jsp",
+      "sourceNote": "광교호수공원 총 6.5km 순환보행로(원천호수 약 3km + 신대호수 약 3.5km)",
+      "waypoints": [
+        {
+          "name": "프라이부르크 전망대",
+          "lng": 127.065938,
+          "lat": 37.280675,
+          "kind": "place",
+          "src": "Nominatim way 1164161888",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 남쪽",
+          "lng": 127.0654,
+          "lat": 37.27731,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 25m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 남서쪽",
+          "lng": 127.060781,
+          "lat": 37.277317,
+          "kind": "shape",
+          "src": "OSM 원천저수지 외곽 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 서쪽",
+          "lng": 127.059661,
+          "lat": 37.281639,
+          "kind": "shape",
+          "src": "OSM 원천저수지 외곽 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 북쪽",
+          "lng": 127.062055,
+          "lat": 37.285786,
+          "kind": "shape",
+          "src": "OSM 원천저수지 외곽 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "신대호수 서쪽",
+          "lng": 127.069228,
+          "lat": 37.289115,
+          "kind": "shape",
+          "src": "OSM 신대저수지(relation 10744610) 외곽 25m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "신대호수 동쪽",
+          "lng": 127.076853,
+          "lat": 37.28868,
+          "kind": "shape",
+          "src": "OSM 신대저수지 외곽 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "신대호수 남쪽",
+          "lng": 127.074692,
+          "lat": 37.284206,
+          "kind": "shape",
+          "src": "OSM 신대저수지 외곽 샘플",
+          "area": "경기도 수원시 영통구"
+        }
+      ]
+    },
+    {
+      "id": "gg-woncheon-lake",
+      "name": "광교 원천호수 한 바퀴",
+      "region": "경기 수원시 영통구",
+      "type": "loop",
+      "expectedKm": 3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.telltrip.com/domestic-travel/gwanggyo-lake-park-suwon-free-night-view/",
+      "sourceNote": "광교호수공원 6.5km 순환보행로 중 원천호수 둘레 약 3km",
+      "waypoints": [
+        {
+          "name": "원천호수 둘레 1",
+          "lng": 127.059599,
+          "lat": 37.281708,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 2",
+          "lng": 127.060213,
+          "lat": 37.284548,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 3",
+          "lng": 127.062725,
+          "lat": 37.28475,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 4",
+          "lng": 127.06466,
+          "lat": 37.282167,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 5",
+          "lng": 127.065508,
+          "lat": 37.279933,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 6",
+          "lng": 127.065022,
+          "lat": 37.276751,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 7",
+          "lng": 127.061475,
+          "lat": 37.276157,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천호수 둘레 8",
+          "lng": 127.060244,
+          "lat": 37.279087,
+          "kind": "shape",
+          "src": "OSM 원천저수지(way 480950645) 외곽 30m 샘플",
+          "area": "경기도 수원시 영통구"
+        }
+      ]
+    },
+    {
+      "id": "gg-suwon-hwaseong",
+      "name": "수원화성 성곽길 한 바퀴",
+      "region": "경기 수원시 팔달구",
+      "regionsCrossed": [
+        "경기 수원시 장안구"
+      ],
+      "type": "loop",
+      "expectedKm": 5.74,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.suwon.go.kr/sw-www/sw-visitsuwon/sw-visitsuwon-02/sw-visitsuwon-02-02/sw-visitsuwon-02-02-04/sw-visitsuwon-02-02-04-01.jsp",
+      "distanceSourceUrl": "https://dh.aks.ac.kr/Edu/wiki/index.php/수원_화성",
+      "sourceNote": "수원시 성곽길 코스(팔달문 출발). 성곽 전체 길이 5.74km(한국학중앙연구원 자료)",
+      "waypoints": [
+        {
+          "name": "팔달문",
+          "lng": 127.016761,
+          "lat": 37.277581,
+          "kind": "place",
+          "src": "Nominatim way 1024560873",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "서남암문",
+          "lng": 127.011811,
+          "lat": 37.277106,
+          "kind": "place",
+          "src": "Nominatim way 1184619456",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "서장대",
+          "lng": 127.010225,
+          "lat": 37.280745,
+          "kind": "place",
+          "src": "Nominatim way 38141806",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "화서문",
+          "lng": 127.00967,
+          "lat": 37.28561,
+          "kind": "place",
+          "src": "Nominatim relation 15618779",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "장안문",
+          "lng": 127.014219,
+          "lat": 37.288832,
+          "kind": "place",
+          "src": "Nominatim relation 15611203",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "화홍문",
+          "lng": 127.017604,
+          "lat": 37.287526,
+          "kind": "place",
+          "src": "Nominatim node 569078225",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "창룡문",
+          "lng": 127.025104,
+          "lat": 37.287754,
+          "kind": "place",
+          "src": "Nominatim way 1024546130",
+          "area": "경기도 수원시 팔달구"
+        },
+        {
+          "name": "봉돈",
+          "lng": 127.021159,
+          "lat": 37.281409,
+          "kind": "place",
+          "src": "Nominatim way 1137849746",
+          "area": "경기도 수원시 팔달구"
+        }
+      ]
+    },
+    {
+      "id": "gg-ilsan-lake",
+      "name": "일산호수공원 호수 순환로",
+      "region": "경기 고양시 일산동구",
+      "type": "loop",
+      "expectedKm": 4.7,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.kyeongin.com/article/1753100",
+      "sourceNote": "수변광장·인공섬 등 공원을 순환하는 4.7km 자전거도로(호수 순환로)",
+      "waypoints": [
+        {
+          "name": "일산호수공원 순환로 1",
+          "lng": 126.757297,
+          "lat": 37.663306,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 2",
+          "lng": 126.758233,
+          "lat": 37.664947,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 3",
+          "lng": 126.761088,
+          "lat": 37.663357,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 4",
+          "lng": 126.763548,
+          "lat": 37.660815,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 5",
+          "lng": 126.766056,
+          "lat": 37.658325,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 6",
+          "lng": 126.767668,
+          "lat": 37.655624,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 7",
+          "lng": 126.76935,
+          "lat": 37.652725,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 8",
+          "lng": 126.771032,
+          "lat": 37.649826,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 9",
+          "lng": 126.769903,
+          "lat": 37.649774,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 10",
+          "lng": 126.766799,
+          "lat": 37.650833,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 11",
+          "lng": 126.764199,
+          "lat": 37.65255,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 12",
+          "lng": 126.762769,
+          "lat": 37.655534,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 13",
+          "lng": 126.761408,
+          "lat": 37.658617,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        },
+        {
+          "name": "일산호수공원 순환로 14",
+          "lng": 126.759212,
+          "lat": 37.661175,
+          "kind": "shape",
+          "src": "OSM 일산호수공원(way 32006947) 경계 90m 안쪽 샘플",
+          "area": "경기도 고양시 일산동구"
+        }
+      ]
+    },
+    {
+      "id": "gg-dongtan-lake",
+      "name": "동탄호수공원 둘레길",
+      "region": "경기 화성시",
+      "type": "loop",
+      "expectedKm": 4.5,
+      "expectedKmBasis": "source (관광정보)",
+      "sourceUrl": "https://www.ktriptips.com/kor/tourspot/2654624",
+      "sourceNote": "둘레길 총 4.5km, 한 바퀴 약 50분(관광정보 페이지)",
+      "waypoints": [
+        {
+          "name": "동탄호수공원 둘레 1",
+          "lng": 127.093926,
+          "lat": 37.16787,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 2",
+          "lng": 127.094206,
+          "lat": 37.168991,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 3",
+          "lng": 127.094626,
+          "lat": 37.170173,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 4",
+          "lng": 127.096695,
+          "lat": 37.171091,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 5",
+          "lng": 127.100913,
+          "lat": 37.172163,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 6",
+          "lng": 127.105283,
+          "lat": 37.172001,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 7",
+          "lng": 127.105725,
+          "lat": 37.171976,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 8",
+          "lng": 127.106112,
+          "lat": 37.166431,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 9",
+          "lng": 127.101899,
+          "lat": 37.165651,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 10",
+          "lng": 127.101569,
+          "lat": 37.165356,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "동탄호수공원 둘레 11",
+          "lng": 127.096974,
+          "lat": 37.165144,
+          "kind": "shape",
+          "src": "OSM 동탄호수(relation 11515569) 외곽 270m 샘플",
+          "area": "경기도 화성시"
+        }
+      ]
+    },
+    {
+      "id": "gg-wangsong-lake",
+      "name": "왕송호수 둘레길",
+      "region": "경기 의왕시",
+      "type": "loop",
+      "expectedKm": 4.3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://m.go.seoul.co.kr/news/2016/04/20/20160420500184",
+      "sourceNote": "왕송호수 둘레 4.3km(의왕레일바이크 순환 구간)",
+      "waypoints": [
+        {
+          "name": "왕송호수 둘레 1",
+          "lng": 126.948445,
+          "lat": 37.31382,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 2",
+          "lng": 126.949469,
+          "lat": 37.311786,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 3",
+          "lng": 126.950593,
+          "lat": 37.309821,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 4",
+          "lng": 126.947986,
+          "lat": 37.300765,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 5",
+          "lng": 126.945115,
+          "lat": 37.300879,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 6",
+          "lng": 126.944275,
+          "lat": 37.302684,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 7",
+          "lng": 126.94432,
+          "lat": 37.304816,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 8",
+          "lng": 126.944525,
+          "lat": 37.306672,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        },
+        {
+          "name": "왕송호수 둘레 9",
+          "lng": 126.944513,
+          "lat": 37.308585,
+          "kind": "shape",
+          "src": "OSM 의왕레일바이크 선로 위 점",
+          "area": "경기도 의왕시 부곡동"
+        }
+      ]
+    },
+    {
+      "id": "gg-baegun-lake",
+      "name": "백운호수 생태탐방로",
+      "region": "경기 의왕시",
+      "type": "loop",
+      "expectedKm": 3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.telltrip.com/domestic-travel/uiwang-baegun-lake-deck-trail/",
+      "sourceNote": "백운호수 수변 공간을 감싸는 3km 생태탐방로(데크길)",
+      "waypoints": [
+        {
+          "name": "백운호수 둘레 1",
+          "lng": 126.999566,
+          "lat": 37.378854,
+          "kind": "shape",
+          "src": "OSM 백운호수(way 37221016) 외곽 15m 샘플",
+          "area": "경기도 의왕시 청계동"
+        },
+        {
+          "name": "백운호수 둘레 2",
+          "lng": 127.00146,
+          "lat": 37.382127,
+          "kind": "shape",
+          "src": "OSM 백운호수(way 37221016) 외곽 15m 샘플",
+          "area": "경기도 의왕시 청계동"
+        },
+        {
+          "name": "백운호수 둘레 3",
+          "lng": 127.006065,
+          "lat": 37.383177,
+          "kind": "shape",
+          "src": "OSM 백운호수(way 37221016) 외곽 15m 샘플",
+          "area": "경기도 의왕시 청계동"
+        },
+        {
+          "name": "백운호수 둘레 4",
+          "lng": 127.005297,
+          "lat": 37.381196,
+          "kind": "shape",
+          "src": "OSM 백운호수(way 37221016) 외곽 15m 샘플",
+          "area": "경기도 의왕시 청계동"
+        },
+        {
+          "name": "백운호수 둘레 5",
+          "lng": 127.005338,
+          "lat": 37.377917,
+          "kind": "shape",
+          "src": "OSM 백운호수(way 37221016) 외곽 15m 샘플",
+          "area": "경기도 의왕시 청계동"
+        },
+        {
+          "name": "백운호수 둘레 6",
+          "lng": 127.003056,
+          "lat": 37.37655,
+          "kind": "shape",
+          "src": "OSM 백운호수(way 37221016) 외곽 15m 샘플",
+          "area": "경기도 의왕시 청계동"
+        }
+      ]
+    },
+    {
+      "id": "gg-yuldong-park",
+      "name": "율동공원 호수 둘레",
+      "region": "경기 성남시 분당구",
+      "type": "loop",
+      "expectedKm": 2.5,
+      "expectedKmBasis": "source (관광정보)",
+      "sourceUrl": "https://www.ktriptips.com/kor/tourspot/128040",
+      "sourceNote": "율동저수지(분당저수지)를 한 바퀴 도는 2.5km 산책로와 자전거도로",
+      "waypoints": [
+        {
+          "name": "분당저수지 둘레 1",
+          "lng": 127.147113,
+          "lat": 37.376868,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 2",
+          "lng": 127.147665,
+          "lat": 37.377712,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 3",
+          "lng": 127.148883,
+          "lat": 37.378043,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 4",
+          "lng": 127.14944,
+          "lat": 37.37833,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 5",
+          "lng": 127.150615,
+          "lat": 37.379384,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 6",
+          "lng": 127.151366,
+          "lat": 37.380107,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 7",
+          "lng": 127.152619,
+          "lat": 37.378599,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 8",
+          "lng": 127.152484,
+          "lat": 37.377309,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 9",
+          "lng": 127.151832,
+          "lat": 37.376292,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 10",
+          "lng": 127.151229,
+          "lat": 37.375388,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 11",
+          "lng": 127.150997,
+          "lat": 37.374832,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "분당저수지 둘레 12",
+          "lng": 127.147038,
+          "lat": 37.375544,
+          "kind": "shape",
+          "src": "OSM 분당저수지(way 308365215) 외곽 60m 샘플",
+          "area": "경기도 성남시 분당구"
+        }
+      ]
+    },
+    {
+      "id": "gg-bundang-tancheon",
+      "name": "분당 탄천 (정자교~서현교)",
+      "region": "경기 성남시 분당구",
+      "type": "out_and_back",
+      "expectedKm": 4.6,
+      "expectedKmBasis": "estimate",
+      "sourceUrl": "https://kyeongin.com/reporter/islandkim?page=62",
+      "sourceNote": "분당 구간 탄천 산책로(정자동·수내동·서현). 출처에 구간 거리가 없어 expectedKm는 추정",
+      "waypoints": [
+        {
+          "name": "정자교",
+          "lng": 127.108528,
+          "lat": 37.368514,
+          "kind": "place",
+          "src": "OSM 탄천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "탄천 산책로 1",
+          "lng": 127.108486,
+          "lat": 37.375126,
+          "kind": "shape",
+          "src": "OSM 탄천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "탄천 산책로 2",
+          "lng": 127.112811,
+          "lat": 37.380801,
+          "kind": "shape",
+          "src": "OSM 탄천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "경기도 성남시 분당구"
+        },
+        {
+          "name": "서현교(반환점)",
+          "lng": 127.116948,
+          "lat": 37.386284,
+          "kind": "place",
+          "src": "OSM 탄천 물길 중심선에서 40m 왼쪽(진행 방향 기준)",
+          "area": "경기도 성남시 분당구"
+        }
+      ]
+    },
+    {
+      "id": "gg-giheung-lake",
+      "name": "기흥호수공원 순환 산책로",
+      "region": "경기 용인시 기흥구",
+      "type": "loop",
+      "expectedKm": 10,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.ytn.co.kr/_ln/0115_202311021251193529",
+      "sourceNote": "총연장 10km 기흥저수지 순환 산책로 마지막 1km 구간 완공(2023)",
+      "waypoints": [
+        {
+          "name": "기흥호수 둘레 1",
+          "lng": 127.090112,
+          "lat": 37.246559,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 2",
+          "lng": 127.09417,
+          "lat": 37.249481,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 3",
+          "lng": 127.095197,
+          "lat": 37.247636,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 4",
+          "lng": 127.099985,
+          "lat": 37.243486,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 5",
+          "lng": 127.102068,
+          "lat": 37.233518,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 6",
+          "lng": 127.102008,
+          "lat": 37.23093,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 7",
+          "lng": 127.098703,
+          "lat": 37.225264,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 8",
+          "lng": 127.092848,
+          "lat": 37.226116,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 9",
+          "lng": 127.090969,
+          "lat": 37.231587,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 10",
+          "lng": 127.092176,
+          "lat": 37.236932,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        },
+        {
+          "name": "기흥호수 둘레 11",
+          "lng": 127.092428,
+          "lat": 37.241231,
+          "kind": "shape",
+          "src": "OSM 신갈저수지(relation 19175637) 외곽 30m 샘플",
+          "area": "경기도 용인시 기흥구"
+        }
+      ]
+    },
+    {
+      "id": "gg-banwol-lake",
+      "name": "반월호수 순환산책로",
+      "region": "경기 군포시",
+      "type": "loop",
+      "expectedKm": 3.4,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://m.go.seoul.co.kr/news/2018/06/27/20180627500030",
+      "sourceNote": "호수 한 바퀴를 도는 총 3.4km 친환경 순환산책로",
+      "waypoints": [
+        {
+          "name": "반월호수 둘레 1",
+          "lng": 126.885831,
+          "lat": 37.322041,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        },
+        {
+          "name": "반월호수 둘레 2",
+          "lng": 126.890363,
+          "lat": 37.324863,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        },
+        {
+          "name": "반월호수 둘레 3",
+          "lng": 126.892364,
+          "lat": 37.323487,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        },
+        {
+          "name": "반월호수 둘레 4",
+          "lng": 126.894621,
+          "lat": 37.320815,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        },
+        {
+          "name": "반월호수 둘레 5",
+          "lng": 126.892252,
+          "lat": 37.320063,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        },
+        {
+          "name": "반월호수 둘레 6",
+          "lng": 126.891281,
+          "lat": 37.317946,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "반월호수 둘레 7",
+          "lng": 126.888161,
+          "lat": 37.318129,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        },
+        {
+          "name": "반월호수 둘레 8",
+          "lng": 126.887158,
+          "lat": 37.319897,
+          "kind": "shape",
+          "src": "OSM 반월호수(relation 11697828) 외곽 20m 샘플",
+          "area": "경기도 군포시 대야동"
+        }
+      ],
+      "regionsCrossed": [
+        "경기 안산시 상록구"
+      ]
+    },
+    {
+      "id": "gg-jangja-lake",
+      "name": "장자호수공원 둘레길",
+      "region": "경기 구리시",
+      "type": "loop",
+      "expectedKm": 3.6,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=93627",
+      "sourceNote": "A 3.6 km tree-lined walking trail runs through the park(한국관광공사 영문)",
+      "waypoints": [
+        {
+          "name": "장자호수공원 둘레 1",
+          "lng": 127.130012,
+          "lat": 37.580671,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 2",
+          "lng": 127.132553,
+          "lat": 37.58144,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 3",
+          "lng": 127.135374,
+          "lat": 37.581985,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 4",
+          "lng": 127.139719,
+          "lat": 37.58428,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 5",
+          "lng": 127.140757,
+          "lat": 37.583571,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 6",
+          "lng": 127.136369,
+          "lat": 37.581142,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 7",
+          "lng": 127.134656,
+          "lat": 37.58047,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "장자호수공원 둘레 8",
+          "lng": 127.132063,
+          "lat": 37.579021,
+          "kind": "shape",
+          "src": "OSM 장자호수공원(way 471119379) 경계 30m 바깥 샘플",
+          "area": "경기도 구리시"
+        }
+      ]
+    },
+    {
+      "id": "gg-guri-wangsukcheon",
+      "name": "구리 왕숙천 둔치길",
+      "region": "경기 구리시",
+      "regionsCrossed": [
+        "경기 남양주시"
+      ],
+      "type": "one_way",
+      "expectedKm": 6.1,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.guri.go.kr/environment/contents.do?key=1395",
+      "sourceNote": "왕숙천둔치(구리시) 연장 7.4km 중 산책로·자전거도로 6.1km",
+      "waypoints": [
+        {
+          "name": "왕숙천 구리시 구간",
+          "lng": 127.143995,
+          "lat": 37.629021,
+          "kind": "place",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "왕숙천 둔치길 1",
+          "lng": 127.143249,
+          "lat": 37.619628,
+          "kind": "shape",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "왕숙천 둔치길 2",
+          "lng": 127.147193,
+          "lat": 37.611573,
+          "kind": "shape",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 남양주시 다산1동"
+        },
+        {
+          "name": "왕숙천 둔치길 3",
+          "lng": 127.149154,
+          "lat": 37.602356,
+          "kind": "shape",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "왕숙천 둔치길 4",
+          "lng": 127.156754,
+          "lat": 37.595309,
+          "kind": "shape",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "왕숙천 둔치길 5",
+          "lng": 127.16383,
+          "lat": 37.590839,
+          "kind": "shape",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "왕숙천 한강 합류부",
+          "lng": 127.161844,
+          "lat": 37.581638,
+          "kind": "place",
+          "src": "OSM 왕숙천 중심선에서 60m",
+          "area": "경기도 구리시"
+        }
+      ]
+    },
+    {
+      "id": "gg-siheung-greenway",
+      "name": "시흥 그린웨이 (물왕호수~갯골생태공원)",
+      "region": "경기 시흥시",
+      "type": "one_way",
+      "expectedKm": 7.5,
+      "expectedKmBasis": "source (관광정보)",
+      "sourceUrl": "https://www.ktriptips.com/kor/leisure/1060287",
+      "sourceNote": "시흥 그린웨이 자전거길 물왕호수~갯골생태공원 7.5km",
+      "waypoints": [
+        {
+          "name": "물왕호수 아래 그린웨이 시작",
+          "lng": 126.826485,
+          "lat": 37.386152,
+          "kind": "place",
+          "src": "OSM 「보통천 자전거길 (그린웨이)」 위 점",
+          "area": "경기도 시흥시 목감동"
+        },
+        {
+          "name": "보통천 자전거길(그린웨이) 1",
+          "lng": 126.817849,
+          "lat": 37.396911,
+          "kind": "shape",
+          "src": "OSM 「보통천 자전거길 (그린웨이)」 위 점",
+          "area": "경기도 시흥시 연성동"
+        },
+        {
+          "name": "보통천 자전거길(그린웨이) 2",
+          "lng": 126.806639,
+          "lat": 37.403673,
+          "kind": "shape",
+          "src": "OSM 「보통천 자전거길 (그린웨이)」 위 점",
+          "area": "경기도 시흥시 연성동"
+        },
+        {
+          "name": "보통천 자전거길(그린웨이) 3",
+          "lng": 126.791065,
+          "lat": 37.402524,
+          "kind": "shape",
+          "src": "OSM 「보통천 자전거길 (그린웨이)」 위 점",
+          "area": "경기도 시흥시 연성동"
+        },
+        {
+          "name": "그린웨이 갯골 방면 0",
+          "lng": 126.791597,
+          "lat": 37.393272,
+          "kind": "shape",
+          "src": "OSM 「보통천 자전거길 (그린웨이)」 위 점",
+          "area": "경기도 시흥시 연성동"
+        },
+        {
+          "name": "갯골생태공원",
+          "lng": 126.780149,
+          "lat": 37.389702,
+          "kind": "place",
+          "src": "Nominatim node 12173227068",
+          "area": "경기도 시흥시 장곡동"
+        }
+      ]
+    },
+    {
+      "id": "gg-misa-regatta",
+      "name": "미사 조정경기장 둘레",
+      "region": "경기 하남시",
+      "type": "loop",
+      "expectedKm": 4.7,
+      "expectedKmBasis": "derived (2,212m x 140m 경기장 둘레)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Misari_Regatta",
+      "sourceNote": "조정 경기장 수면 길이 2,212m, 폭 140m. 둘레 약 4.7km로 계산(출처에 둘레 거리는 없음)",
+      "waypoints": [
+        {
+          "name": "조정경기장 둘레 1",
+          "lng": 127.198522,
+          "lat": 37.567739,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "조정경기장 둘레 2",
+          "lng": 127.202247,
+          "lat": 37.56618,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "조정경기장 둘레 3",
+          "lng": 127.205647,
+          "lat": 37.563,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "조정경기장 둘레 4",
+          "lng": 127.209047,
+          "lat": 37.559821,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "조정경기장 둘레 5",
+          "lng": 127.212447,
+          "lat": 37.556641,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "조정경기장 둘레 6",
+          "lng": 127.215847,
+          "lat": 37.553461,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "조정경기장 둘레 7",
+          "lng": 127.212153,
+          "lat": 37.554921,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 덕풍3동"
+        },
+        {
+          "name": "조정경기장 둘레 8",
+          "lng": 127.208742,
+          "lat": 37.558093,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 덕풍3동"
+        },
+        {
+          "name": "조정경기장 둘레 9",
+          "lng": 127.205331,
+          "lat": 37.561266,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 덕풍3동"
+        },
+        {
+          "name": "조정경기장 둘레 10",
+          "lng": 127.20192,
+          "lat": 37.564438,
+          "kind": "shape",
+          "src": "OSM 미사리조정경기장(way 239535654) 외곽 10m 샘플",
+          "area": "경기도 하남시 미사1동"
+        }
+      ]
+    },
+    {
+      "id": "gg-misa-sandtrail",
+      "name": "미사 한강 모랫길",
+      "region": "경기 하남시",
+      "type": "one_way",
+      "expectedKm": 4.9,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.hanam.go.kr/english/contents.do?key=12996",
+      "sourceNote": "한강 당정뜰 제방도로 약 4.9km 맨발 걷기 산책로(신장동~미사동)",
+      "waypoints": [
+        {
+          "name": "당정뜰",
+          "lng": 127.218847,
+          "lat": 37.549747,
+          "kind": "place",
+          "src": "Nominatim node 12118277534",
+          "area": "경기도 하남시 신장2동"
+        },
+        {
+          "name": "미사 한강 모랫길 경유점",
+          "lng": 127.20999,
+          "lat": 37.570171,
+          "kind": "shape",
+          "src": "OSRM 도보 경로가 지나는 OSM 길 위 점(웨이포인트 간격 보정)",
+          "area": "경기도 하남시 미사1동"
+        },
+        {
+          "name": "미사 한강 모랫길(미사대교 남단 제방)",
+          "lng": 127.1975,
+          "lat": 37.58,
+          "kind": "place",
+          "src": "미사대교(Nominatim way 870733631) 남단 제방",
+          "area": "경기도 하남시 미사1동"
+        }
+      ]
+    },
+    {
+      "id": "gg-anyang-anyangcheon",
+      "name": "안양천 (구군포교~호계대교)",
+      "region": "경기 안양시 동안구",
+      "regionsCrossed": [
+        "경기 안양시 만안구",
+        "경기 군포시"
+      ],
+      "type": "out_and_back",
+      "expectedKm": 4.8,
+      "expectedKmBasis": "source x2",
+      "sourceUrl": "https://m.go.seoul.co.kr/news/2021/11/24/20211124500071",
+      "sourceNote": "안양천변 구군포교~호계대교 약 2.4km 구간 산책로 정비(편도). 왕복 4.8km",
+      "waypoints": [
+        {
+          "name": "구군포교",
+          "lng": 126.953788,
+          "lat": 37.366273,
+          "kind": "place",
+          "src": "OSM 안양천 물길 중심선에서 25m 오른쪽(진행 방향 기준)",
+          "area": "경기도 안양시 동안구"
+        },
+        {
+          "name": "안양천 산책로 1",
+          "lng": 126.948791,
+          "lat": 37.369083,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 25m 오른쪽(진행 방향 기준)",
+          "area": "경기도 안양시 동안구"
+        },
+        {
+          "name": "안양천 산책로 2",
+          "lng": 126.945767,
+          "lat": 37.373345,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 25m 오른쪽(진행 방향 기준)",
+          "area": "경기도 안양시 동안구"
+        },
+        {
+          "name": "안양천 산책로 3",
+          "lng": 126.944371,
+          "lat": 37.37786,
+          "kind": "shape",
+          "src": "OSM 안양천 물길 중심선에서 25m 오른쪽(진행 방향 기준)",
+          "area": "경기도 안양시 동안구"
+        },
+        {
+          "name": "호계대교(반환점)",
+          "lng": 126.939311,
+          "lat": 37.3809,
+          "kind": "place",
+          "src": "OSM 안양천 물길 중심선에서 25m 오른쪽(진행 방향 기준)",
+          "area": "경기도 안양시 동안구"
+        }
+      ]
+    },
+    {
+      "id": "gg-ansancheon",
+      "name": "안산천 생태길",
+      "region": "경기 안산시 상록구",
+      "regionsCrossed": [
+        "경기 안산시 단원구"
+      ],
+      "type": "one_way",
+      "expectedKm": 6.8,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.ansan.go.kr/sangnokgu/common/cntnts/selectContents.do?cntnts_id=C0000205",
+      "sourceNote": "물따라 꿈따라 나만의 힐링로드 안산천 생태길, 거리 6.8km(약 1시간 42분)",
+      "waypoints": [
+        {
+          "name": "안산천 상류",
+          "lng": 126.862971,
+          "lat": 37.34858,
+          "kind": "place",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 1",
+          "lng": 126.858117,
+          "lat": 37.346321,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 2",
+          "lng": 126.856719,
+          "lat": 37.342782,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 3",
+          "lng": 126.854625,
+          "lat": 37.3385,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 4",
+          "lng": 126.850256,
+          "lat": 37.33659,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 5",
+          "lng": 126.847136,
+          "lat": 37.332821,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 6",
+          "lng": 126.842523,
+          "lat": 37.330271,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 7",
+          "lng": 126.841626,
+          "lat": 37.326233,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 8",
+          "lng": 126.84128,
+          "lat": 37.321721,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 9",
+          "lng": 126.843367,
+          "lat": 37.317829,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 10",
+          "lng": 126.84264,
+          "lat": 37.313375,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 11",
+          "lng": 126.842258,
+          "lat": 37.308865,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 12",
+          "lng": 126.839949,
+          "lat": 37.305043,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산천 산책로 13",
+          "lng": 126.834622,
+          "lat": 37.303455,
+          "kind": "shape",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        },
+        {
+          "name": "안산호수공원",
+          "lng": 126.828977,
+          "lat": 37.303754,
+          "kind": "place",
+          "src": "OSM 안산천 물길 중심선 20m 옆",
+          "area": "경기도 안산시 상록구"
+        }
+      ]
+    },
+    {
+      "id": "gg-gimpo-geumbit",
+      "name": "김포 금빛수로",
+      "region": "경기 김포시",
+      "type": "out_and_back",
+      "expectedKm": 5.36,
+      "expectedKmBasis": "source x2",
+      "sourceUrl": "https://www.wikitree.co.kr/articles/1122016",
+      "sourceNote": "한강신도시를 관통하는 총연장 2.68km 인공수로(라베니체·수변공원·리버워크). 왕복 5.36km",
+      "waypoints": [
+        {
+          "name": "금빛수로 북쪽 끝",
+          "lng": 126.677497,
+          "lat": 37.637167,
+          "kind": "place",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "금빛수로 수변길 1",
+          "lng": 126.67929,
+          "lat": 37.639474,
+          "kind": "shape",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "금빛수로 수변길 2",
+          "lng": 126.677559,
+          "lat": 37.642495,
+          "kind": "shape",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "금빛수로 수변길 3",
+          "lng": 126.675033,
+          "lat": 37.644977,
+          "kind": "shape",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "금빛수로 수변길 4",
+          "lng": 126.673811,
+          "lat": 37.64799,
+          "kind": "shape",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "금빛수로 수변길 5",
+          "lng": 126.670247,
+          "lat": 37.649383,
+          "kind": "shape",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "금빛수로 수변길 6",
+          "lng": 126.666331,
+          "lat": 37.650628,
+          "kind": "shape",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        },
+        {
+          "name": "라베니체(반환점)",
+          "lng": 126.662733,
+          "lat": 37.652171,
+          "kind": "place",
+          "src": "OSM 금빛수로(way 760228909) 중심선에서 20m",
+          "area": "경기도 김포시"
+        }
+      ]
+    }
+  ]
+}
