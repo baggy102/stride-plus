@@ -40,6 +40,7 @@ const gen = require('../../scripts/seed-data/generate-runs.js') as {
   COVERAGE: { min: number; max: number };
   NOISE_M: { min: number; max: number };
   TWO_LAPS_MAX_KM: number;
+  MAX_RUNS_PER_DAY: number;
   prepareCourse: (course: Course) => { coords?: LngLat[]; lengthM?: number; reason?: string };
   buildPath: (course: Course, plan: Plan) => LngLat[];
   describe: (course: Course, plan: Plan) => string;
@@ -47,6 +48,7 @@ const gen = require('../../scripts/seed-data/generate-runs.js') as {
   kstSecondOfDay: (date: Date) => number;
   generateRuns: (routes: Routes, options: { refDate: string; seed?: number }) => Generated;
   validateRun: (run: Run, options: { refDate: string }) => string[];
+  validateSchedule: (runs: Run[]) => string[];
 };
 
 const REF = '2026-12-08';
@@ -80,6 +82,31 @@ function kmSplits(coords: LngLat[], times: number[]): number[] {
     total += seg;
   }
   return splits;
+}
+
+// 러닝마다 다듬은 뒤 흔들림 없는 경로에서 벗어난 거리: 평균과 최대(m)
+function offsets(runs: Run[], courseFor: (run: Run) => Course) {
+  return runs.map((run) => {
+    const p = gen.buildPath(courseFor(run), run.plan);
+    const off = run.coordinates.map((c) => distanceToRouteMeters(c, p));
+    return { mean: off.reduce((a, b) => a + b, 0) / off.length, max: Math.max(...off) };
+  });
+}
+const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+
+// 한 계정 일정 검사: 시간 겹침 수, 하루 최대 개수, 같은 날 같은 시각대(아침·저녁) 최대 개수
+function scheduleStats(runs: Run[]) {
+  const sorted = [...runs].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
+  const overlaps = sorted.filter((run, i) => i > 0 && run.startedAt.getTime() < sorted[i - 1].createdAt.getTime()).length;
+  const perDay = new Map<string, number>();
+  const perSlot = new Map<string, number>();
+  for (const run of runs) {
+    const day = new Date(run.startedAt.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const slot = `${day}:${gen.kstSecondOfDay(run.startedAt) < 12 * 3600 ? 'am' : 'pm'}`;
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    perSlot.set(slot, (perSlot.get(slot) ?? 0) + 1);
+  }
+  return { overlaps, maxPerDay: Math.max(...perDay.values()), maxPerSlot: Math.max(...perSlot.values()) };
 }
 
 // 픽스처 코스를 옆으로 옮겨 n개로 늘린다(코스 50개면 러닝 150개)
@@ -206,10 +233,11 @@ describe('seed generate-runs: 선, 시간, 페이스', () => {
 describe('seed generate-runs: 날짜', () => {
   const refMs = gen.refMidnightMs(REF);
 
-  it('createdAt은 끝난 시각(시작 + 경과)이고 기준일 35~90일 전이다', () => {
+  it('createdAt은 끝난 시각(시작 + 경과)이고 기준일 35~120일 전이다', () => {
+    expect(gen.AGE_WINDOW_DAYS).toEqual({ min: 35, max: 120 });
     for (const run of big.runs) {
       const t = run.createdAt.getTime();
-      expect(t).toBeGreaterThanOrEqual(refMs - 90 * DAY_MS);
+      expect(t).toBeGreaterThanOrEqual(refMs - 120 * DAY_MS);
       expect(t).toBeLessThanOrEqual(refMs - 35 * DAY_MS);
       expect(t - run.startedAt.getTime()).toBe(run.elapsedSeconds * 1000);
       // 서버 NEW 질의(최근 7일 + 직전 28일)와 밀도(최근 7일)보다 오래됐다
@@ -224,6 +252,19 @@ describe('seed generate-runs: 날짜', () => {
     for (const h of hours) expect((h >= 6 && h < 8) || (h >= 19 && h < 22)).toBe(true);
     expect(hours.some((h) => h < 12)).toBe(true);
     expect(hours.some((h) => h >= 19)).toBe(true);
+  });
+
+  it('한 계정 일정: 시간이 겹치지 않고, 하루 2개까지(아침·저녁 한 번씩)', () => {
+    expect(gen.validateSchedule(big.runs)).toEqual([]);
+    expect(scheduleStats(big.runs)).toEqual({ overlaps: 0, maxPerDay: 2, maxPerSlot: 1 });
+    // 일정 검사는 겹침·같은 시각대 두 번을 잡아낸다
+    const [a, b] = big.runs;
+    const clash = { ...b, startedAt: new Date(a.startedAt.getTime() + 60_000), createdAt: new Date(a.startedAt.getTime() + 60_000 + b.elapsedSeconds * 1000) };
+    expect(gen.validateSchedule([a, clash]).join('\n')).toMatch(/겹침[\s\S]*같은 시각대/);
+  });
+
+  it('자리(84일 × 2)보다 러닝이 많으면 던진다', () => {
+    expect(() => gen.generateRuns(manyCourses(60), { refDate: REF })).toThrow('일정 자리 168개');
   });
 
   it('기준일 형식이 틀리면 던진다', () => {
@@ -299,14 +340,17 @@ describe('seed generate-runs: 코스 모양', () => {
     expect(reverse).toEqual([...forward].reverse());
   });
 
-  it('GPS 흔들림: 평균 1~5m, 튀는 점 없음, 첫 점·끝 점은 경로 위', () => {
+  it('GPS 흔들림: 다듬은 뒤 경로에서 평균 2~4m 안팎, 크게 튀는 점 없음, 첫 점·끝 점은 경로 위', () => {
+    const stats = offsets(big.runs, courseOf);
+    expect(median(stats.map((s) => s.mean))).toBeGreaterThan(2.5);
+    expect(median(stats.map((s) => s.mean))).toBeLessThan(3.5);
+    for (const { mean, max } of stats) {
+      expect(mean).toBeGreaterThan(1.2);
+      expect(mean).toBeLessThan(5.5);
+      expect(max).toBeLessThan(25);
+    }
     for (const run of big.runs) {
       const p = gen.buildPath(courseOf(run), run.plan);
-      const off = run.coordinates.map((c) => distanceToRouteMeters(c, p));
-      const mean = off.reduce((a, b) => a + b, 0) / off.length;
-      expect(mean).toBeGreaterThan(0.8);
-      expect(mean).toBeLessThan(5);
-      expect(Math.max(...off)).toBeLessThan(15);
       expect(haversineM(run.coordinates[0], p[0])).toBeLessThan(0.05);
       expect(haversineM(run.coordinates[run.coordinates.length - 1], p[p.length - 1])).toBeLessThan(0.05);
       expect(run.noiseM).toBeGreaterThanOrEqual(gen.NOISE_M.min);
@@ -333,6 +377,17 @@ describe('seed generate-runs: 코스 모양', () => {
     expect(gen.describe(named('반포한강공원 · 잠수교 왕복', 'out_and_back'), { direction: 'forward', from: 0, to: 1 })).toBe('반포한강공원 · 잠수교 왕복');
     expect(gen.describe(named('반포한강공원 · 잠수교 왕복', 'out_and_back'), { direction: 'forward', from: 0.2, to: 0.85 })).toBe('반포한강공원 · 잠수교 왕복 · 일부 구간');
     expect(gen.describe(named('반포한강공원', 'out_and_back'), { direction: 'forward', from: 0, to: 1 })).toBe('반포한강공원 · 왕복');
+    expect(gen.describe(named('반포한강공원', 'out_and_back'), { direction: 'forward', from: 0.2, to: 0.85 })).toBe('반포한강공원 · 일부 구간 왕복');
+    // 이름의 「한 바퀴」는 두 바퀴를 돌면 「두 바퀴」로 바꾼다(덧붙이지 않는다)
+    const lap = (laps: number): Plan => ({ direction: 'forward', from: 0.4, laps });
+    expect(gen.describe(named('여의도 한 바퀴', 'loop'), lap(1))).toBe('여의도 한 바퀴');
+    expect(gen.describe(named('여의도 한 바퀴', 'loop'), lap(2))).toBe('여의도 두 바퀴');
+    expect(gen.describe(named('석촌호수 둘레길', 'loop'), lap(2))).toBe('석촌호수 둘레길 · 두 바퀴');
+    expect(gen.describe(named('석촌호수 둘레길', 'loop'), lap(1))).toBe('석촌호수 둘레길 · 한 바퀴');
+    const part: Plan = { direction: 'forward', from: 0.1, to: 0.8 };
+    expect(gen.describe(named('청계천 일부 구간', 'one_way'), part)).toBe('청계천 일부 구간');
+    expect(gen.describe(named('청계천', 'one_way'), part)).toBe('청계천 · 일부 구간');
+    expect(gen.describe(named('청계천', 'one_way'), { direction: 'reverse', from: 0, to: 0.95 })).toBe('청계천');
     for (const run of big.runs) {
       expect(run.description.startsWith(courseOf(run).name)).toBe(true);
       expect(run.description).not.toMatch(/\p{Extended_Pictographic}/u);
@@ -362,14 +417,58 @@ describe('seed generate-runs: validateRun', () => {
   });
 });
 
-// 다른 작업이 만드는 실제 코스 파일. 있으면 그대로 돌려 본다(없으면 건너뛴다)
-const realRoutesPath = path.join(__dirname, '../../scripts/seed-data/routes.json');
-(fs.existsSync(realRoutesPath) ? describe : describe.skip)('seed generate-runs: 실제 routes.json', () => {
+// 실제 코스(scripts/seed-data/routes.json, 시드 데이터 Phase 1·2)로 돌려 본다
+describe('seed generate-runs: 실제 routes.json', () => {
+  const routes = JSON.parse(fs.readFileSync(path.join(__dirname, '../../scripts/seed-data/routes.json'), 'utf8')) as Routes;
+  const realCourse = new Map(routes.courses.map((c) => [c.id, c]));
+  const out = gen.generateRuns(routes, { refDate: REF });
+  const refMs = gen.refMidnightMs(REF);
+  const count = (text: string, word: string) => text.split(word).length - 1;
+
   it('모든 코스에서 만들고 검사를 통과한다', () => {
-    const routes = JSON.parse(fs.readFileSync(realRoutesPath, 'utf8')) as Routes;
-    const out = gen.generateRuns(routes, { refDate: REF });
-    const used = routes.courses.length - out.skipped.length;
-    expect(out.runs).toHaveLength(used * 3);
+    expect(out.skipped).toEqual([]);
+    expect(out.runs).toHaveLength(routes.courses.length * 3);
     expect(out.runs.flatMap((r) => gen.validateRun(r, { refDate: REF }))).toEqual([]);
+  });
+
+  it('일정: 시간 겹침 0, 하루 2개까지(아침·저녁 한 번씩), 기준일 35~120일 전', () => {
+    expect(gen.validateSchedule(out.runs)).toEqual([]);
+    expect(scheduleStats(out.runs)).toEqual({ overlaps: 0, maxPerDay: 2, maxPerSlot: 1 });
+    const daysAgo = out.runs.map((r) => (refMs - r.createdAt.getTime()) / DAY_MS);
+    expect(Math.min(...daysAgo)).toBeGreaterThanOrEqual(35);
+    expect(Math.max(...daysAgo)).toBeLessThanOrEqual(120);
+    // 넓힌 기간을 고루 쓴다
+    expect(Math.min(...daysAgo)).toBeLessThan(40);
+    expect(Math.max(...daysAgo)).toBeGreaterThan(110);
+  });
+
+  it('설명: 코스 이름과 달린 방식이 어긋나거나 겹치지 않는다', () => {
+    for (const run of out.runs) {
+      const d = run.description;
+      const name = realCourse.get(run.courseId)?.name as string;
+      expect(count(d, '일부 구간')).toBeLessThanOrEqual(1);
+      expect(d).not.toMatch(/\p{Extended_Pictographic}/u);
+      if (run.courseType === 'loop') {
+        const [said, other] = run.plan.laps === 2 ? ['두 바퀴', '한 바퀴'] : ['한 바퀴', '두 바퀴'];
+        expect(count(d, said)).toBe(1);
+        expect(count(d, other)).toBe(0);
+        expect(d.startsWith(name.replace(other, said))).toBe(true);
+      } else {
+        expect(d.startsWith(name)).toBe(true);
+        expect(count(d, '바퀴')).toBe(count(name, '바퀴'));
+        expect(count(d, '왕복')).toBe(run.courseType === 'out_and_back' ? 1 : count(name, '왕복'));
+      }
+    }
+  });
+
+  it('GPS 흔들림: 다듬은 뒤 경로에서 벗어난 거리가 러닝마다 평균 2~4m', () => {
+    const stats = offsets(out.runs, (run) => realCourse.get(run.courseId) as Course);
+    const means = stats.map((s) => s.mean);
+    expect(median(means)).toBeGreaterThan(2.5);
+    expect(median(means)).toBeLessThan(3.5);
+    expect(means.filter((m) => m >= 2 && m <= 4).length / means.length).toBeGreaterThanOrEqual(0.9);
+    expect(Math.min(...means)).toBeGreaterThan(1.5);
+    expect(Math.max(...means)).toBeLessThan(5);
+    expect(Math.max(...stats.map((s) => s.max))).toBeLessThan(25);
   });
 });

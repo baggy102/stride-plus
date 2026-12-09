@@ -19,6 +19,9 @@ const OWN_START_SELECT = { userId: 1, 'route.coordinates': { $slice: 1 } };
 // 프로필 목록(경로를 같이 내려 준다)과 백필 전 문서의 마커(시작점을 경로로 계산한다)
 const LIST_SELECT = 'userId distanceKm paceSecPerKm routeImageUrl photoUrls description createdAt route';
 const USER_SELECT = '_id username profileImageUrl role';
+// 상세는 문서를 통째로 돌려준다. 시드 데이터 꼬리표(seedBatch, scripts/seed-courses.js)는 빼고 읽는다.
+// 목록·마커·달력은 필드를 골라 응답을 만들어 꼬리표가 나가지 않는다
+const DETAIL_SELECT = '-seedBatch';
 const DEFAULT_RADIUS = 5000;
 // 지도를 넓게 축소했을 때 응답 크기 상한. $near라 가까운 순으로 자른다.
 const MAX_NEARBY_RESULTS = 500;
@@ -299,6 +302,7 @@ export class RunsService implements OnModuleInit {
     if (!isValidObjectId(id)) throw new NotFoundException('run_not_found');
     const run = await this.runModel
       .findById(id)
+      .select(DETAIL_SELECT)
       .populate('userId', USER_SELECT)
       .lean()
       .exec();

@@ -2,11 +2,14 @@
 // - 순수 함수와 고정 시드(mulberry32). Math.random은 쓰지 않는다: 같은 코스·시드·기준일이면 늘 같은 결과
 // - 코스마다 2~5개, 평균 3개(코스 50개면 150개). 시작점은 코스 위 아무 곳(루프는 회전, 나머지는 앞 30% 안), 방향도 무작위
 // - 거리: 루프 1~2바퀴, 나머지는 코스의 60~100%(왕복 코스는 같은 길로 되돌아온다)
-// - 앱 기록과 같은 모양: 3초마다 한 점(앱 TRACKING_OPTIONS.timeInterval 3000), 2~4m GPS 흔들림을 넣고 살짝 다듬는다.
-//   첫 점과 끝 점은 코스 위. routeTimes는 시작 후 흐른 초(앱처럼 0.1초 단위), 마지막 값 = 경과 초(정수, 앱 elapsedSeconds)
+// - 앱 기록과 같은 모양: 3초마다 한 점(앱 TRACKING_OPTIONS.timeInterval 3000), GPS 흔들림을 넣고 살짝 다듬는다 —
+//   다듬은 뒤 경로에서 벗어난 거리가 러닝마다 평균 2~4m. 첫 점과 끝 점은 코스 위.
+//   routeTimes는 시작 후 흐른 초(앱처럼 0.1초 단위), 마지막 값 = 경과 초(정수, 앱 elapsedSeconds)
 // - distanceKm는 만든 선의 haversine 길이(expectedKm를 쓰지 않는다), paceSecPerKm = 경과 초 / distanceKm(앱처럼 반올림하지 않는다)
-// - createdAt = 끝난 시각. 기준일(KST) 37~89일 전에 시작한다 — 끝난 시각이 늘 35~90일 전이라 NEW(최근 7일, 직전 28일 비교)와
-//   밀도(최근 7일)에 걸리지 않는다. 마커는 기간 조건이 없어 그대로 보인다. 시작 시각은 KST 06~08시 또는 19~22시
+// - 날짜: 모든 러닝이 운영자 한 계정의 것이라 한꺼번에 일정을 짠다. 하루에 아침(KST 06~08시 출발)·저녁(19~22시 출발)
+//   자리 하나씩, 최대 2개, 시간이 겹치지 않는다(매일 달리지는 않는다). 기준일 37~120일 전 출발 — 끝난 시각(createdAt)이
+//   늘 35~120일 전이라 NEW(최근 7일, 직전 28일 비교)와 밀도(최근 7일)에 걸리지 않는다. 마커는 기간 조건이 없어 그대로 보인다.
+//   (계획은 35~90일이었으나 하루 2개 제한으로 약 140개를 담으려고 120일로 넓혔다)
 // - 이 파일은 아무것도 찍지 않는다(좌표가 로그에 남지 않게)
 'use strict';
 
@@ -20,9 +23,14 @@ const SAMPLE_SEC = 3;
 const RUNS_PER_COURSE = { min: 2, max: 5, mean: 3 };
 const PACE_SEC_PER_KM = { min: 280, max: 420 };
 const KM_PACE_JITTER = 0.05;
+// 러닝마다 고르는 흔들림 크기: 다듬은 뒤 경로에서 벗어난 거리의 평균(m)
 const NOISE_M = { min: 2, max: 4 };
 // GPS 오차는 점마다 따로 튀지 않고 천천히 흐른다(AR(1)). 그 위에 1-2-1 평균 한 번
 const NOISE_CORRELATION = 0.85;
+// 1-2-1 평균이 AR(1) 흔들림의 표준편차를 줄이는 비율: sqrt((6 + 8ρ + 2ρ²) / 16) ≈ 0.94
+const SMOOTH_STD = Math.sqrt((6 + 8 * NOISE_CORRELATION + 2 * NOISE_CORRELATION ** 2) / 16);
+// 경로에서 벗어난 거리는 진행 방향에 수직인 한 축 성분의 절댓값이라 평균이 축 표준편차 × sqrt(2/π)
+const NOISE_SIGMA_PER_M = 1 / (SMOOTH_STD * Math.sqrt(2 / Math.PI));
 // 첫 점과 끝 점은 코스 위에 두고, 그 앞뒤 몇 점에서 흔들림을 서서히 키운다
 const NOISE_TAPER_POINTS = 5;
 const START_OFFSET_MAX = 0.3;
@@ -32,14 +40,15 @@ const FULL_COVERAGE = 0.9;
 const TWO_LAPS_CHANCE = 0.35;
 // 두 바퀴가 이보다 길면 한 바퀴만(동네 러닝 길이로)
 const TWO_LAPS_MAX_KM = 16;
-// 기준일 KST 자정에서 며칠 전에 시작하나. 22시 출발에 몇 시간을 달려도 끝난 시각이 35일 전보다 앞서고, 90일 전보다 뒤다
-const START_DAYS_AGO = { min: 37, max: 89 };
-const AGE_WINDOW_DAYS = { min: 35, max: 90 };
-// 출발 시각(KST, 자정부터 초)
+// 기준일 KST 자정에서 며칠 전에 시작하나. 22시 출발에 몇 시간을 달려도 끝난 시각이 35일 전보다 앞서고, 120일 전보다 뒤다
+const START_DAYS_AGO = { min: 37, max: 120 };
+const AGE_WINDOW_DAYS = { min: 35, max: 120 };
+// 출발 시각대(KST, 자정부터 초). 하루에 시각대마다 한 러닝(아침 한 번, 저녁 한 번)
 const START_WINDOWS_SEC = [
   { from: 6 * 3600, to: 8 * 3600 },
   { from: 19 * 3600, to: 22 * 3600 },
 ];
+const MAX_RUNS_PER_DAY = START_WINDOWS_SEC.length;
 const COORD_DECIMALS = 7;
 // 이보다 짧은 코스나 점이 2개 미만인 코스는 건너뛴다
 const MIN_COURSE_M = 200;
@@ -192,20 +201,22 @@ function buildPath(course, plan) {
   return course.type === 'out_and_back' ? [...leg, ...leg.slice(0, -1).reverse()] : leg;
 }
 
-// 설명: 코스 이름과 달린 방식. 이름에 이미 들어 있는 말은 붙이지 않는다
+// 설명: 코스 이름과 달린 방식. 이름에 이미 있는 말은 다시 붙이지 않고, 이름과 어긋나면 이름 쪽을 고친다
+// (「여의도 한 바퀴」를 두 바퀴 돌면 「여의도 두 바퀴」, 「○○ 왕복」 코스를 일부만 돌면 「○○ 왕복 · 일부 구간」)
 function describe(course, plan) {
-  let variant = '';
-  if (course.type === 'loop') variant = plan.laps === 2 ? '두 바퀴' : '한 바퀴';
-  else {
-    const full = plan.to - plan.from >= FULL_COVERAGE;
-    if (course.type === 'out_and_back') variant = full ? '왕복' : '일부 구간 왕복';
-    else variant = full ? '' : '일부 구간';
-  }
   const name = String(course.name ?? '').trim();
-  if (!variant || name.includes(variant)) return name;
-  // 「잠수교 왕복」 같은 이름이면 「일부 구간」만 붙인다
-  if (variant === '일부 구간 왕복' && name.includes('왕복')) return `${name} · 일부 구간`;
-  return `${name} · ${variant}`;
+  if (course.type === 'loop') {
+    const [said, other] = plan.laps === 2 ? ['두 바퀴', '한 바퀴'] : ['한 바퀴', '두 바퀴'];
+    if (name.includes(said)) return name;
+    if (name.includes(other)) return name.replace(other, said);
+    return `${name} · ${said}`;
+  }
+  const full = plan.to - plan.from >= FULL_COVERAGE;
+  if (course.type === 'out_and_back') {
+    if (name.includes('왕복')) return full ? name : `${name} · 일부 구간`;
+    return `${name} · ${full ? '왕복' : '일부 구간 왕복'}`;
+  }
+  return full || name.includes('일부 구간') ? name : `${name} · 일부 구간`;
 }
 
 // 경로를 따라 3초마다 한 점. km마다 페이스가 다르다(paceForKm). 마지막 점은 경로 끝(그 시각은 3의 배수가 아닐 수 있다)
@@ -249,7 +260,8 @@ function samplePath(path, paceForKm) {
 
 // 점마다 GPS 흔들림(m): 축마다 AR(1), 1-2-1 평균 한 번, 양 끝에서 0으로 줄인다
 function gpsNoise(count, levelM, rng) {
-  const sigma = levelM / Math.SQRT2;
+  // 다듬은 뒤 경로에서 벗어난 거리의 평균이 levelM이 되게(양 끝 몇 점은 줄여서 조금 작다)
+  const sigma = levelM * NOISE_SIGMA_PER_M;
   const innovation = Math.sqrt(1 - NOISE_CORRELATION ** 2);
   const raw = [];
   let east = gaussian(rng) * sigma;
@@ -306,7 +318,8 @@ function kstSecondOfDay(date) {
 
 // ── 러닝 하나 ─────────────────────────────────────
 
-function generateRun(course, prepared, rng, refMs) {
+// 경로·시간·거리·페이스. 날짜는 scheduleRuns가 한꺼번에 정한다
+function generateRun(course, prepared, rng) {
   const plan = planRun(course, prepared.lengthM, rng);
   const path = buildPath(course, plan);
   const basePace = Math.round(uniform(rng, PACE_SEC_PER_KM.min, PACE_SEC_PER_KM.max));
@@ -332,12 +345,6 @@ function generateRun(course, prepared, rng, refMs) {
     routeTimes.push(Math.max(t, routeTimes[i - 1] ?? 0));
   }
 
-  const daysAgo = randomInt(rng, START_DAYS_AGO.min, START_DAYS_AGO.max);
-  const window = START_WINDOWS_SEC[rng() < 0.5 ? 0 : 1];
-  const secondOfDay = randomInt(rng, window.from, window.to - 1);
-  const startedAt = new Date(refMs - daysAgo * DAY_MS + secondOfDay * 1000);
-  const createdAt = new Date(startedAt.getTime() + elapsedSeconds * 1000);
-
   return {
     courseId: course.id,
     courseName: course.name,
@@ -352,9 +359,27 @@ function generateRun(course, prepared, rng, refMs) {
     paceSecPerKm: elapsedSeconds / distanceKm,
     basePaceSecPerKm: basePace,
     noiseM,
-    startedAt,
-    createdAt,
   };
+}
+
+// 한 계정의 러닝 일정: 날짜(기준일 37~120일 전) × 시각대(아침·저녁) 자리를 섞어 앞에서부터 하나씩 준다.
+// 자리마다 한 러닝이라 하루 최대 2개이고, 아침 러닝은 저녁 시각대 전에, 저녁 러닝은 다음 날 아침 전에 끝나 시간이 겹치지 않는다
+function scheduleRuns(runs, refMs, rng) {
+  const slots = [];
+  for (let daysAgo = START_DAYS_AGO.min; daysAgo <= START_DAYS_AGO.max; daysAgo++) {
+    for (let window = 0; window < START_WINDOWS_SEC.length; window++) slots.push({ daysAgo, window });
+  }
+  if (runs.length > slots.length) throw new Error(`러닝 ${runs.length}개가 일정 자리 ${slots.length}개보다 많다(하루 ${MAX_RUNS_PER_DAY}개)`);
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+  return runs.map((run, i) => {
+    const { daysAgo, window } = slots[i];
+    const w = START_WINDOWS_SEC[window];
+    const startedAt = new Date(refMs - daysAgo * DAY_MS + randomInt(rng, w.from, w.to - 1) * 1000);
+    return { ...run, startedAt, createdAt: new Date(startedAt.getTime() + run.elapsedSeconds * 1000) };
+  });
 }
 
 // 코스마다 러닝 수: 모두 2개에서 시작해 남은 수(코스 수 × (평균 - 2))를 무작위로 하나씩 더한다(코스당 5개까지)
@@ -390,9 +415,9 @@ function generateRuns(routes, { refDate, seed = DEFAULT_SEED } = {}) {
   const runs = [];
   usable.forEach(({ course, prepared }, i) => {
     const rng = mulberry32(hash32(`${seed}:${course.id}`));
-    for (let n = 0; n < counts[i]; n++) runs.push(generateRun(course, prepared, rng, refMs));
+    for (let n = 0; n < counts[i]; n++) runs.push(generateRun(course, prepared, rng));
   });
-  return { refDate, seed, runs, skipped };
+  return { refDate, seed, runs: scheduleRuns(runs, refMs, mulberry32(hash32(`${seed}:schedule`))), skipped };
 }
 
 // ── 검사 ─────────────────────────────────────────
@@ -439,6 +464,27 @@ function validateRun(run, { refDate }) {
   return problems;
 }
 
+// 한 계정의 일정 검사: 시간이 겹치는 러닝, 하루(KST 출발일) 2개 넘음, 같은 날 같은 시각대 두 번. 문제 목록(없으면 빈 배열)
+function validateSchedule(runs) {
+  const problems = [];
+  const sorted = [...runs].sort((a, b) => a.startedAt - b.startedAt);
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].startedAt.getTime() < sorted[i - 1].createdAt.getTime()) problems.push(`${sorted[i].courseId}: 앞 러닝과 시간이 겹침`);
+  }
+  const perDay = new Map();
+  const perSlot = new Set();
+  for (const run of runs) {
+    const day = kstDate(run.startedAt);
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    const second = kstSecondOfDay(run.startedAt);
+    const slot = `${day}:${START_WINDOWS_SEC.findIndex((w) => second >= w.from && second < w.to)}`;
+    if (perSlot.has(slot)) problems.push(`${run.courseId}: ${day} 같은 시각대에 두 번`);
+    perSlot.add(slot);
+  }
+  for (const [day, n] of perDay) if (n > MAX_RUNS_PER_DAY) problems.push(`${day}: 하루 ${n}개`);
+  return problems;
+}
+
 module.exports = {
   DEFAULT_SEED,
   SAMPLE_SEC,
@@ -450,6 +496,8 @@ module.exports = {
   COVERAGE,
   NOISE_M,
   TWO_LAPS_MAX_KM,
+  MAX_RUNS_PER_DAY,
+  NOISE_SIGMA_PER_M,
   mulberry32,
   hash32,
   haversineM,
@@ -462,6 +510,8 @@ module.exports = {
   refMidnightMs,
   kstDate,
   kstSecondOfDay,
+  scheduleRuns,
   generateRuns,
   validateRun,
+  validateSchedule,
 };
