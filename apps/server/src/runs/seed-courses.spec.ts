@@ -106,6 +106,8 @@ function fakeCollection(initial: Doc[] = [], options: { failAfter?: number; fail
       return Object.fromEntries(Object.entries(doc).filter(([k]) => k === '_id' || opts.projection?.[k] === 1));
     },
     countDocuments: async (filter: Doc) => docs.filter((d) => matches(d, filter)).length,
+    // projection은 무시한다(일정 확인이 읽는 필드는 그대로 있다)
+    find: (filter: Doc) => ({ toArray: async () => docs.filter((d) => matches(d, filter)) }),
     insertOne: async (doc: Doc) => {
       if (options.insertOneError) throw options.insertOneError;
       if (docs.some((d) => String(d._id) === String(doc._id))) throw Object.assign(new Error('E11000 duplicate key'), { code: 11000 });
@@ -567,6 +569,30 @@ describe('seed-courses: 흐름(main)', () => {
     expect(await seed.main(insertArgs('--allow-additional-batch'), allowed.deps)).toBe(0);
     expect(seeded(allowed.cols.runs)).toHaveLength(12);
     expect(allowed.lines).toContain('다른 배치의 시드 러닝 1개에 더한다(--allow-additional-batch)');
+  });
+
+  it('이 운영자의 기존 러닝과 하루 2개를 넘거나 시간이 겹치면 거절한다(--allow-additional-batch여도)', async () => {
+    // 같은 기준일로 배치를 하나 더: 같은 시드라 일정이 그대로 겹친다
+    const t = fakeDb();
+    expect(await seed.main(insertArgs(), t.deps)).toBe(0);
+    const second = [`--email=${OPERATOR_EMAIL}`, '--batch=b2', `--ref-date=${REF}`, '--local', '--allow-additional-batch'];
+    expect(await seed.main([...second, '--dry-run'], t.deps)).toBe(2);
+    expect(await seed.main(second, t.deps)).toBe(2);
+    expect(t.lines[t.lines.length - 1]).toMatch(/^이 운영자의 기존 러닝과 일정이 맞지 않는다\(하루 2개를 넘는 날 \d+일, 시간이 겹치는 러닝 12개\)/);
+    expect(seeded(t.cols.runs, 'b2')).toHaveLength(0);
+    expect(t.cols.seed_batches.docs).toHaveLength(1);
+    // 기준일을 충분히 앞으로 옮기면 겹치지 않아 더한다
+    expect(await seed.main([...second.filter((a) => !a.startsWith('--ref-date')), '--ref-date=2026-08-01'], t.deps)).toBe(0);
+    expect(seeded(t.cols.runs, 'b2')).toHaveLength(12);
+
+    // 첫 배치라도 운영자의 실제 러닝과 시간이 겹치면 거절(경과 시간은 routeTimes 마지막 값)
+    const first = generated[0];
+    const real = { _id: new Types.ObjectId(), userId: operatorId, createdAt: new Date(first.createdAt.getTime() + 60_000), routeTimes: [0, 600], distanceKm: 2, paceSecPerKm: 300 };
+    const t2 = fakeDb({ runs: [real] });
+    expect(await seed.main(insertArgs(), t2.deps)).toBe(2);
+    expect(t2.lines[t2.lines.length - 1]).toMatch(/시간이 겹치는 러닝 1개/);
+    expect(t2.cols.posts.docs).toHaveLength(0);
+    expectNoPrivateData([...t.lines, ...t2.lines]);
   });
 
   it('러닝을 넣다 끊기면: 포스트만 남고(보이지 않는다) 되돌리기로 모두 지운다', async () => {

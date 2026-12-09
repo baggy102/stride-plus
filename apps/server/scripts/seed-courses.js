@@ -24,7 +24,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { generateRuns, validateRun, validateSchedule, kstDate, refMidnightMs } = require('./seed-data/generate-runs');
+const { generateRuns, validateRun, validateSchedule, kstDate, refMidnightMs, MAX_RUNS_PER_DAY } = require('./seed-data/generate-runs');
 
 const SERVER_DIR = path.join(__dirname, '..');
 const ROUTES_PATH = path.join(__dirname, 'seed-data/routes.json');
@@ -170,6 +170,31 @@ async function existingBatch(runs, posts, locks, batch) {
 // 이 운영자에게 다른 배치의 시드 러닝이 몇 개 있나
 function otherBatchRuns(runs, userId, batch) {
   return runs.countDocuments({ userId, seedBatch: { $exists: true, $ne: batchFilter(batch).seedBatch } });
+}
+
+// 이 운영자의 기존 러닝(다른 시드 배치·실제 러닝)과 새 일정을 합쳐 본다. 같은 시드·기준일이면 일정이 그대로 겹친다.
+// days: 새 러닝이 있는 날(KST 출발일) 중 하루 MAX_RUNS_PER_DAY개를 넘는 날, overlaps: 기존 러닝과 시간이 겹치는 새 러닝.
+// 기존 러닝의 경과 초는 routeTimes 마지막 값, 없으면 페이스 × 거리
+async function scheduleConflicts(runs, userId, generated) {
+  const existing = await runs.find({ userId }, { projection: { createdAt: 1, routeTimes: 1, distanceKm: 1, paceSecPerKm: 1 } }).toArray();
+  const spans = [];
+  for (const run of existing) {
+    const end = run.createdAt instanceof Date ? run.createdAt.getTime() : NaN;
+    const times = Array.isArray(run.routeTimes) ? run.routeTimes : [];
+    const elapsed = times.length > 0 ? times[times.length - 1] : (run.paceSecPerKm ?? 0) * (run.distanceKm ?? 0);
+    if (Number.isFinite(end) && Number.isFinite(elapsed)) spans.push({ start: end - elapsed * 1000, end });
+  }
+  const countByDay = (starts) => {
+    const counts = new Map();
+    for (const start of starts) counts.set(kstDate(new Date(start)), (counts.get(kstDate(new Date(start))) ?? 0) + 1);
+    return counts;
+  };
+  const perDay = countByDay(spans.map((span) => span.start));
+  const newPerDay = countByDay(generated.map((run) => run.startedAt.getTime()));
+  let days = 0;
+  for (const [day, n] of newPerDay) if (n + (perDay.get(day) ?? 0) > MAX_RUNS_PER_DAY) days++;
+  const overlaps = generated.filter((run) => spans.some((span) => run.startedAt.getTime() < span.end && span.start < run.createdAt.getTime())).length;
+  return { days, overlaps };
 }
 
 // 배치 잠금. 같은 _id가 이미 있으면(중복 키 11000) false
@@ -363,6 +388,11 @@ async function main(argv, deps) {
       log(`${tag}이 운영자에게 다른 배치의 시드 러닝이 ${others}개 있다. 더 넣으려면 --allow-additional-batch를 준다`);
       return 2;
     }
+    const conflicts = await scheduleConflicts(runs, operator.userId, generated);
+    if (conflicts.days > 0 || conflicts.overlaps > 0) {
+      log(`${tag}이 운영자의 기존 러닝과 일정이 맞지 않는다(하루 ${MAX_RUNS_PER_DAY}개를 넘는 날 ${conflicts.days}일, 시간이 겹치는 러닝 ${conflicts.overlaps}개). 다른 --ref-date를 쓴다`);
+      return 2;
+    }
     const docs = buildDocs(generated, { userId: operator.userId, batch: args.batch, startPublic: server.startPublic, newId: deps.newId });
     const noStart = docs.runs.filter((run) => !run.startPublic).length;
     if (noStart > 0) {
@@ -430,6 +460,7 @@ module.exports = {
   checkOperator,
   existingBatch,
   otherBatchRuns,
+  scheduleConflicts,
   acquireLock,
   buildDocs,
   summarize,
