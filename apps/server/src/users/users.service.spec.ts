@@ -163,7 +163,10 @@ describe('UsersService', () => {
       await service.deleteAccount(USER_ID);
 
       expect(mockPostModel.deleteMany).toHaveBeenCalledWith({ $or: [{ userId: oid }, { runId: { $in: [runId] } }] });
-      expect(mockPostModel.updateMany).toHaveBeenCalledWith({ likes: oid }, { $pull: { likes: oid } });
+      expect(mockPostModel.updateMany).toHaveBeenCalledWith(
+        { $or: [{ likes: oid }, { 'cheerLog.userId': oid }] },
+        { $pull: { likes: oid, cheerLog: { userId: oid } } },
+      );
       expect(mockRunModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
       expect(mockUserModel.updateMany).toHaveBeenCalledWith(
         { $or: [{ following: oid }, { blocked: oid }] },
@@ -172,6 +175,20 @@ describe('UsersService', () => {
       expect(mockRefreshTokenModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
       expect(mockUserModel.deleteOne).toHaveBeenCalledWith({ _id: oid });
       expect(order[order.length - 1]).toBe('users.deleteOne');
+    });
+
+    it('남의 포스트에 누른 응원은 likes와 함께 응원 시각(cheerLog)도 뺀다 — N1 집계에 남지 않게', async () => {
+      await service.deleteAccount(USER_ID);
+
+      expect(mockPostModel.updateMany).toHaveBeenCalledTimes(1);
+      const [filter, update] = mockPostModel.updateMany.mock.calls[0];
+      // likes에서는 이미 빠지고 cheerLog에만 남은 포스트도 고른다
+      expect(filter.$or).toContainEqual({ 'cheerLog.userId': oid });
+      // cheerLog는 { userId, at }[]라 그 사용자의 항목을 모두 뺀다(같은 사람이 여러 번 남겼어도)
+      expect(update.$pull.cheerLog).toEqual({ userId: oid });
+      expect(update.$pull.likes).toEqual(oid);
+      // 사용자 문서보다 먼저 — 중간에 실패해도 다시 호출하면 이어서 지운다
+      expect(order.indexOf('posts.updateMany')).toBeLessThan(order.indexOf('users.deleteOne'));
     });
 
     it('업로드 파일은 파일명만으로 uploads 폴더 안에서 지운다', async () => {

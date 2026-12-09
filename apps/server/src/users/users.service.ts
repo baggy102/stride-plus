@@ -70,7 +70,14 @@ export class UsersService {
     const runIds = runs.map((run) => run._id);
 
     await this.postModel.deleteMany({ $or: [{ userId: oid }, { runId: { $in: runIds } }] }).exec();
-    await this.postModel.updateMany({ likes: oid }, { $pull: { likes: oid } }).exec();
+    // 남의 포스트에 누른 응원: likes와 응원 시각(cheerLog, N1 집계)을 함께 뺀다. 응원 취소(posts.service cheer)와 같은 $pull.
+    // 둘 중 한쪽에만 남은 문서도 잡도록 조건을 둘 다 건다
+    await this.postModel
+      .updateMany(
+        { $or: [{ likes: oid }, { 'cheerLog.userId': oid }] },
+        { $pull: { likes: oid, cheerLog: { userId: oid } } },
+      )
+      .exec();
     await this.runModel.deleteMany({ userId: oid }).exec();
     await this.userModel
       .updateMany({ $or: [{ following: oid }, { blocked: oid }] }, { $pull: { following: oid, blocked: oid } })
