@@ -1,0 +1,21 @@
+Stride+ seed course data — sources and attribution
+
+routes.json (route geometry)
+  Route geometry © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0:
+  https://www.openstreetmap.org/copyright
+  Routed with the OSRM foot profile hosted by FOSSGIS e.V. (https://routing.openstreetmap.de).
+  The lines follow real walkable OSM ways between the waypoints in courses.json. They are a derived
+  database of OpenStreetMap data, so any public use must keep this attribution and the ODbL terms.
+
+courses.json (research record)
+  Course names, waypoint place names and distances come from the public pages cited in each course's
+  sourceUrl (Seoul Metropolitan Government media hub and Hangang park pages, district and city
+  government pages, Seoul Facilities Corporation, Korea tourism information pages and news articles).
+  Waypoint coordinates come from OpenStreetMap data via Nominatim search/reverse geocoding and OSRM
+  nearest (© OpenStreetMap contributors, ODbL).
+  No GPS tracks were taken from running apps or communities (Strava, Garmin, Nike, Trangle, Ramblr
+  or similar). Run records generated from these routes are dummy data.
+
+check-reference.json (geometry used by check-routes.js)
+  Seoul / Gyeonggi administrative boundaries (simplified outer rings), river centrelines and bridge
+  geometry: © OpenStreetMap contributors (ODbL), retrieved via Nominatim.
