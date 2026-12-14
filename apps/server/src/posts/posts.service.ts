@@ -19,9 +19,14 @@ export class PostsService {
     if (!run) throw new NotFoundException('run_not_found');
     if (String(run.userId) !== userId) throw new ForbiddenException('not_run_owner');
 
-    // 같은 러닝으로 다시 보내면(재시도) 새로 만들지 않고 있던 포스트를 돌려준다
+    // 같은 러닝으로 다시 보내면(재시도) 새로 만들지 않고 있던 포스트를 돌려준다.
+    // 있던 포스트가 시드 데이터면 꼬리표(seedBatch, scripts/seed-courses.js)가 있으니 빼고 돌려준다
     return this.postModel
-      .findOneAndUpdate({ runId: dto.runId }, { $setOnInsert: { runId: dto.runId, userId } }, { upsert: true, new: true })
+      .findOneAndUpdate(
+        { runId: dto.runId },
+        { $setOnInsert: { runId: dto.runId, userId } },
+        { upsert: true, new: true, projection: { seedBatch: 0 } },
+      )
       .exec();
   }
 

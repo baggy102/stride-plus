@@ -82,6 +82,7 @@ describe('RunsService', () => {
           photoUrls: ['photo1.jpg'],
           startPublic: point([127.101, 37.501]),
           createdAt: new Date('2026-01-01'),
+          seedBatch: 'b1',
         },
       ];
       // 내 러닝: 원래 시작점은 경로의 첫 점을 따로 읽는다
@@ -97,6 +98,8 @@ describe('RunsService', () => {
         thumbnailUrl: 'photo1.jpg',
         startPoint: [127.1, 37.5],
       });
+      // 시드 데이터 꼬리표는 응답에 없다(필드를 골라 만든다)
+      expect(result[0]).not.toHaveProperty('seedBatch');
     });
 
     it('러너 정보에 role을 함께 받는다(운영자 표시)', async () => {
@@ -360,6 +363,7 @@ describe('RunsService', () => {
           description: '구성 코스',
           route: { type: 'LineString', coordinates: [[127.1, 37.5], [127.2, 37.6]] },
           createdAt: new Date('2026-01-01'),
+          seedBatch: 'b1',
         },
       ];
 
@@ -381,6 +385,8 @@ describe('RunsService', () => {
         startPoint: [127.1, 37.5],
         description: '구성 코스',
       });
+      // 프로필 목록·달력: 시드 데이터 꼬리표는 응답에 없다
+      expect(result[0]).not.toHaveProperty('seedBatch');
     });
 
     describe('기간(from·to)', () => {
@@ -453,6 +459,7 @@ describe('RunsService', () => {
     it('ID로 런 조회', async () => {
       const run = { _id: 'run1', distanceKm: 5 };
       mockRunModel.findById.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
         populate: jest.fn().mockReturnThis(),
         lean: jest.fn().mockReturnThis(),
         exec: jest.fn().mockResolvedValue(run),
@@ -464,6 +471,7 @@ describe('RunsService', () => {
 
     it('없는 ID면 NotFoundException(run_not_found)', async () => {
       mockRunModel.findById.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
         populate: jest.fn().mockReturnThis(),
         lean: jest.fn().mockReturnThis(),
         exec: jest.fn().mockResolvedValue(null),
@@ -472,6 +480,28 @@ describe('RunsService', () => {
       await expect(service.findById(VIEWER, '64b7f0c2a1b2c3d4e5f60718')).rejects.toThrow(
         new NotFoundException('run_not_found'),
       );
+    });
+
+    it('시드 데이터 꼬리표(seedBatch)는 빼고 읽는다 — 상세 응답에 나가지 않는다', async () => {
+      const stored: Record<string, unknown> = { _id: 'run1', distanceKm: 5, seedBatch: 'b1' };
+      let projection = '';
+      const query = {
+        select: jest.fn((fields: string) => {
+          projection = fields;
+          return query;
+        }),
+        populate: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockReturnThis(),
+        // DB처럼: '-seedBatch'를 주면 그 필드를 빼고 돌려준다
+        exec: jest.fn(async () =>
+          projection.split(' ').includes('-seedBatch') ? Object.fromEntries(Object.entries(stored).filter(([k]) => k !== 'seedBatch')) : stored,
+        ),
+      };
+      mockRunModel.findById.mockReturnValue(query);
+
+      const result = await service.findById(VIEWER, '64b7f0c2a1b2c3d4e5f60718');
+      expect(query.select).toHaveBeenCalledWith('-seedBatch');
+      expect(result).toEqual({ _id: 'run1', distanceKm: 5, cheers: 0, cheered: false });
     });
 
     it('형식이 틀린 ID면 조회 없이 NotFoundException', async () => {
@@ -531,6 +561,7 @@ describe('RunsService', () => {
 
     it('findById — 차단 관계인 사용자의 러닝은 404', async () => {
       mockRunModel.findById.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
         populate: jest.fn().mockReturnThis(),
         lean: jest.fn().mockReturnThis(),
         exec: jest.fn().mockResolvedValue({ _id: 'run1', userId: { _id: BLOCKER, username: 'x' } }),
