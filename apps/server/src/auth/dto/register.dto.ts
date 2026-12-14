@@ -26,4 +26,8 @@ export class RegisterDto {
 
   @Equals(LEGAL_VERSIONS.location, { message: 'consent_required' })
   locationVersion: string;
+
+  // 만 14세 이상 확인(위치정보법 제25조·개인정보 보호법 제22조의2). 만 14세 미만은 가입을 받지 않는다
+  @Equals(true, { message: 'age_confirmation_required' })
+  over14: boolean;
 }

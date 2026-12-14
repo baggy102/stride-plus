@@ -9,6 +9,7 @@ import { User } from './users.schema';
 import { Run } from '../runs/runs.schema';
 import { Post } from '../posts/posts.schema';
 import { RefreshToken } from '../auth/auth.schema';
+import { LocationLog } from '../runs/location-log.schema';
 import { ConfigService } from '@nestjs/config';
 import { StorageService } from '../storage/storage.service';
 
@@ -27,6 +28,7 @@ const mockUserModel = {
 const mockRunModel = { find: jest.fn(), deleteMany: jest.fn() };
 const mockPostModel = { deleteMany: jest.fn(), updateMany: jest.fn() };
 const mockRefreshTokenModel = { deleteMany: jest.fn() };
+const mockLocationLogModel = { deleteMany: jest.fn() };
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -39,6 +41,7 @@ describe('UsersService', () => {
         { provide: getModelToken(Run.name), useValue: mockRunModel },
         { provide: getModelToken(Post.name), useValue: mockPostModel },
         { provide: getModelToken(RefreshToken.name), useValue: mockRefreshTokenModel },
+        { provide: getModelToken(LocationLog.name), useValue: mockLocationLogModel },
         // S3 설정이 없으면 로컬 uploads 폴더 모드
         StorageService,
         { provide: ConfigService, useValue: { get: () => undefined } },
@@ -179,6 +182,7 @@ describe('UsersService', () => {
       mockRunModel.deleteMany.mockImplementation(track('runs.deleteMany'));
       mockUserModel.updateMany.mockImplementation(track('users.updateMany'));
       mockRefreshTokenModel.deleteMany.mockImplementation(track('tokens.deleteMany'));
+      mockLocationLogModel.deleteMany.mockImplementation(track('locationLogs.deleteMany'));
       mockUserModel.deleteOne.mockImplementation(track('users.deleteOne'));
       unlinkSpy = jest.spyOn(fs, 'unlink').mockResolvedValue(undefined);
     });
@@ -202,6 +206,8 @@ describe('UsersService', () => {
       expect(mockRefreshTokenModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
       expect(mockUserModel.deleteOne).toHaveBeenCalledWith({ _id: oid });
       expect(order[order.length - 1]).toBe('users.deleteOne');
+      // 동의 전부 철회 — 위치정보 확인자료도 함께 파기(위치정보법 제24조④)
+      expect(mockLocationLogModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
     });
 
     it('업로드 파일은 파일명만으로 uploads 폴더 안에서 지운다', async () => {

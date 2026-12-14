@@ -12,8 +12,6 @@ import { elevationStyle, type Palette } from '@/theme/colors';
 
 // 계정 삭제 시 함께 지워지는 항목(서버 UsersService.deleteAccount와 맞춘다: 포스트·받은 응원 삭제, 보낸 응원 빼기)
 const DELETED_ITEMS = ['계정 정보', '러닝 기록(코스 소개 포함)', '사진', '주고받은 응원'];
-// 위치기반서비스 이용약관은 설정에서 캔버스 표기를 따른다
-const SETTINGS_LEGAL_LABELS: Record<string, string> = { location: '위치기반서비스 이용약관' };
 
 type Dialog = 'none' | 'delete';
 
@@ -112,7 +110,7 @@ export default function SettingsScreen() {
               onPress={() => router.push(`/legal/${doc.key}`)}
               style={[styles.row, styles.linkRow, index > 0 && styles.rowDivider]}
             >
-              <Text style={styles.rowLabel}>{SETTINGS_LEGAL_LABELS[doc.key] ?? doc.label}</Text>
+              <Text style={styles.rowLabel}>{doc.label}</Text>
               <ChevronIcon color={c.text2} />
             </Pressable>
           ))}

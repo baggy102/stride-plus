@@ -4,6 +4,8 @@ import { Model, Types, isValidObjectId } from 'mongoose';
 import { Run, RunDocument } from './runs.schema';
 import { User, UserDocument } from '../users/users.schema';
 import { Post, PostDocument } from '../posts/posts.schema';
+import { LocationLog, LocationLogDocument } from './location-log.schema';
+import { writeLocationLogs } from './location-log';
 import { CreateRunDto } from './dto/create-run.dto';
 import { distanceToRouteMeters, routeWithinMeters, trimHomeEnds } from './home-privacy';
 import { startPublic, startPublicUpdate, type GeoPoint } from './start-point';
@@ -48,6 +50,8 @@ export class RunsService implements OnModuleInit {
     private readonly userModel: Model<UserDocument>,
     @InjectModel(Post.name)
     private readonly postModel: Model<PostDocument>,
+    @InjectModel(LocationLog.name)
+    private readonly locationLogModel: Model<LocationLogDocument>,
   ) {}
 
   // 러닝별 응원 수와 내가 응원했는지. 포스트가 없는 러닝은 0
@@ -336,7 +340,12 @@ export class RunsService implements OnModuleInit {
       photoUrls,
       description: dto.description ?? '',
     });
-    return run.save();
+    const saved = await run.save();
+    // 위치정보 수집·이용사실 확인자료(location-log.schema.ts)
+    await writeLocationLogs(this.locationLogModel, [
+      { userId: new Types.ObjectId(userId), runId: saved._id as Types.ObjectId, event: 'collect', points: dto.coordinates.length },
+    ]);
+    return saved;
   }
 
   // 내 러닝 하나 지우기(C7). 없는 러닝·형식이 틀린 ID는 404, 남의 러닝은 403.
@@ -349,6 +358,9 @@ export class RunsService implements OnModuleInit {
     if (!isOwner(viewerId, run.userId)) throw new ForbiddenException('not_run_owner');
     await this.postModel.deleteMany({ runId: run._id }).exec();
     await this.runModel.deleteOne({ _id: run._id }).exec();
+    await writeLocationLogs(this.locationLogModel, [
+      { userId: new Types.ObjectId(viewerId), runId: run._id as Types.ObjectId, event: 'delete' },
+    ]);
     return [...(run.photoUrls ?? []), run.routeImageUrl ?? ''].filter(Boolean);
   }
 }

@@ -4,7 +4,7 @@ App Store Connect → 앱 → TestFlight에 넣을 값이다. `<…>`는 사람�
 
 ## 0. 올리기 전 순서
 
-1. 서버와 앱을 **같은 날** 올린다(약관 버전이 바뀌면 이전 빌드는 가입이 막힌다).
+1. 서버와 앱을 **같은 날** 올린다(약관 버전이 2026-12-14로 바뀌어 이전 빌드는 가입이 막힌다). 올리기 전에 약관의 `[확인 필요]` 자리를 채운다(`node scripts/gen-legal-texts.js`가 남은 개수를 출력).
    1. 서버: main 병합 → CodeBuild `stride-api` 기본 빌드(헬스 체크 경로가 `/health`로 바뀐다).
    2. 배포 확인: `<운영 API 주소>/health` → `{"status":"ok"}`, `<운영 API 주소>/legal/privacy`가 열리는지, `<운영 API 주소>/api`(API 문서)가 **열리지 않는지**.
    3. 앱: `eas build --platform ios --profile production` → `eas submit --platform ios --profile production`.
@@ -33,7 +33,7 @@ App Store Connect → 앱 → TestFlight에 넣을 값이다. `<…>`는 사람�
 
 ## 3. What to Test (테스트할 것)
 
-> 1. 가입: 약관 3개(이용약관·개인정보처리방침·개인위치정보 이용약관)를 각각 열어 보고 동의한 뒤 가입해 주세요.
+> 1. 가입: 만 14세 이상인지 확인하고, 약관 3개(이용약관·개인정보처리방침·위치기반서비스 이용약관)를 각각 열어 보고 동의한 뒤 가입해 주세요.
 > 2. 위치 권한: 처음 지도를 열 때 나오는 위치 권한 요청에 응답해 주세요. 러닝을 기록할 때 「항상 허용」을 고르면 화면이 꺼져도 기록이 이어집니다.
 > 3. 기록: 집이 아닌 곳에서 출발해 5분 이상 달리거나 걸은 뒤 종료하고, 저장 전 결과 화면의 공개 안내를 읽고 저장해 주세요.
 > 4. 지도: 저장한 러닝이 지도와 프로필에 보이는지, 다른 사람 러닝에 응원을 보낼 수 있는지 확인해 주세요.
@@ -59,7 +59,7 @@ App Store Connect → 앱 → TestFlight에 넣을 값이다. `<…>`는 사람�
 > - Background location is used only while a run is being recorded, so the route continues when the screen is off.
 > - Report / block: open any other user's run (tap a marker on the map, then the card), or another user's profile, and tap the "•••" button at the top right. The menu has "신고하기" (Report) and "차단하기" (Block). Blocked users can be unblocked in Settings → 차단한 사용자.
 > - Delete: own runs can be deleted at the bottom of the run detail screen ("이 러닝 삭제"). The account can be deleted in Settings → 계정 삭제.
-> - Terms, privacy policy and location terms can be read in Settings → 약관 및 정책, and during sign-up.
+> - Terms, privacy policy and location-based service terms can be read in Settings → 약관 및 정책, and during sign-up. Sign-up requires confirming the user is 14 or older (Korean law); users under 14 cannot register.
 > - Objectionable content: nicknames and course descriptions are filtered for banned words, and reports are reviewed by the operator.
 
 - 「•••」 버튼은 UI 사전의 미트볼(Meatballs, 가로 점 세 개) 버튼이다. 위치(오른쪽 위)는 실기기에서 한 번 보고 확정한다.
@@ -85,4 +85,5 @@ TestFlight 외부 테스트에는 필수가 아니지만 정식 제출 전에 �
 
 - 처음 10명 → 20명 → 50명. 한 명씩 초대한다.
 - 테스터에게 알릴 규칙: 집이 아닌 곳에서 출발, 문제는 TestFlight 피드백으로.
-- 신고 확인 담당자와 처리 기한을 정한다(이용약관 제4조와 맞춘다).
+- 신고 확인 담당자를 정한다. 이용약관 제4조는 신고를 24시간 안에 처리한다고 약속한다.
+- 외부 테스트를 시작한 날을 적어 둔다. 위치기반서비스사업 신고 기한(개시일부터 1개월)의 기준이 될 수 있다(`docs/legal/location-business-review.md`).

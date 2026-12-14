@@ -20,7 +20,10 @@ import { FONT } from '@/theme/fonts';
 import type { Palette } from '@/theme/colors';
 
 const EMAIL_PATTERN = /.+@.+\..+/;
-const NO_AGREEMENTS: Record<LegalKey, boolean> = { terms: false, privacy: false, location: false };
+// 약관 3종 동의 + 만 14세 이상 확인(위치정보법 제25조 — 만 14세 미만은 가입을 받지 않는다)
+type AgreeKey = LegalKey | 'over14';
+const NO_AGREEMENTS: Record<AgreeKey, boolean> = { over14: false, terms: false, privacy: false, location: false };
+const ALL_AGREEMENTS: Record<AgreeKey, boolean> = { over14: true, terms: true, privacy: true, location: true };
 
 // 고칠 입력이 1단계(정보 입력)에 있는 서버 오류 코드(apps/server auth.service.ts · auth/dto)
 const STEP1_CODES = new Set([
@@ -74,7 +77,8 @@ export default function RegisterScreen() {
   }, [error]);
 
   const step1Valid = username.trim().length >= 2 && EMAIL_PATTERN.test(email) && password.length >= 8;
-  const allAgreed = LEGAL_DOCS.every((doc) => agreed[doc.key]);
+  const allAgreed = Object.values(agreed).every(Boolean);
+  const toggle = (key: AgreeKey) => setAgreed((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const goBack = () => {
     if (step === 2) setStep(1);
@@ -170,13 +174,13 @@ export default function RegisterScreen() {
         <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.titleBlock}>
             <Text style={styles.title}>약관에 동의해 주세요</Text>
-            <Text style={styles.subtitle}>가입하려면 필수 항목 3개에 모두 동의해야 해요.</Text>
+            <Text style={styles.subtitle}>가입하려면 필수 항목 4개를 모두 체크해야 해요.</Text>
           </View>
 
           <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: allAgreed }}
-            onPress={() => setAgreed(allAgreed ? NO_AGREEMENTS : { terms: true, privacy: true, location: true })}
+            onPress={() => setAgreed(allAgreed ? NO_AGREEMENTS : ALL_AGREEMENTS)}
             style={styles.allCard}
           >
             <Checkbox on={allAgreed} c={c} />
@@ -184,13 +188,30 @@ export default function RegisterScreen() {
           </Pressable>
 
           <View>
+            <View style={styles.agreeRow}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: agreed.over14 }}
+                accessibilityLabel="[필수] 만 14세 이상이에요"
+                onPress={() => toggle('over14')}
+                style={styles.agreeToggle}
+              >
+                <Checkbox on={agreed.over14} c={c} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.agreeLabel}>
+                    <Text style={styles.required}>[필수]</Text> 만 14세 이상이에요
+                  </Text>
+                  <Text style={styles.agreeSub}>만 14세 미만은 가입할 수 없어요</Text>
+                </View>
+              </Pressable>
+            </View>
             {LEGAL_DOCS.map((doc) => (
               <View key={doc.key} style={styles.agreeRow}>
                 <Pressable
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: agreed[doc.key] }}
                   accessibilityLabel={`[필수] ${doc.label}`}
-                  onPress={() => setAgreed((prev) => ({ ...prev, [doc.key]: !prev[doc.key] }))}
+                  onPress={() => toggle(doc.key)}
                   style={styles.agreeToggle}
                 >
                   <Checkbox on={agreed[doc.key]} c={c} />

@@ -15,6 +15,7 @@ const SERVER_TEXT: Record<string, string> = {
   'password must be longer than or equal to 8 characters': '비밀번호는 8자 이상이어야 해요.',
   // register.dto.ts · common/banned-words.ts
   consent_required: '약관 동의가 필요해요. 앱을 최신 버전으로 업데이트해 주세요.',
+  age_confirmation_required: '만 14세 이상만 가입할 수 있어요.',
   banned_word: '사용할 수 없는 단어가 있어요.',
   // users · runs · posts
   user_not_found: '사용자를 찾을 수 없어요.',

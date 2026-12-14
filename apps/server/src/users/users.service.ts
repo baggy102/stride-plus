@@ -7,6 +7,7 @@ import { Post, PostDocument } from '../posts/posts.schema';
 import { RefreshToken, RefreshTokenDocument } from '../auth/auth.schema';
 import type { Consents } from '../auth/legal-versions';
 import { StorageService } from '../storage/storage.service';
+import { LocationLog, LocationLogDocument } from '../runs/location-log.schema';
 
 @Injectable()
 export class UsersService {
@@ -19,6 +20,8 @@ export class UsersService {
     private readonly postModel: Model<PostDocument>,
     @InjectModel(RefreshToken.name)
     private readonly refreshTokenModel: Model<RefreshTokenDocument>,
+    @InjectModel(LocationLog.name)
+    private readonly locationLogModel: Model<LocationLogDocument>,
     private readonly storage: StorageService,
   ) {}
 
@@ -88,6 +91,8 @@ export class UsersService {
       .updateMany({ $or: [{ likes: oid }, { 'cheerLog.userId': oid }] }, { $pull: { likes: oid, cheerLog: { userId: oid } } })
       .exec();
     await this.runModel.deleteMany({ userId: oid }).exec();
+    // 계정 삭제는 위치정보 동의의 전부 철회다 — 개인위치정보와 함께 확인자료도 지체 없이 파기한다(위치정보법 제24조④)
+    await this.locationLogModel.deleteMany({ userId: oid }).exec();
     await this.userModel
       .updateMany({ $or: [{ following: oid }, { blocked: oid }] }, { $pull: { following: oid, blocked: oid } })
       .exec();

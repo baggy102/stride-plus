@@ -7,6 +7,7 @@ import { startPublic, startPublicUpdate } from './start-point';
 import { trimHomeEnds } from './home-privacy';
 import { User } from '../users/users.schema';
 import { Post } from '../posts/posts.schema';
+import { LocationLog } from './location-log.schema';
 import { Types } from 'mongoose';
 
 const mockFind = jest.fn();
@@ -37,6 +38,7 @@ function answerMarkers({ fresh = [], legacy = [], own = [] }: { fresh?: unknown[
 
 const mockPostAggregate = jest.fn();
 const mockPostModel = { aggregate: mockPostAggregate, deleteMany: jest.fn() };
+const mockLocationLogModel = { insertMany: jest.fn() };
 
 const VIEWER = '64b7f0c2a1b2c3d4e5f60700';
 const BLOCKED = new Types.ObjectId('64b7f0c2a1b2c3d4e5f60701');
@@ -60,6 +62,7 @@ describe('RunsService', () => {
         { provide: getModelToken(Run.name), useValue: mockRunModel },
         { provide: getModelToken(User.name), useValue: mockUserModel },
         { provide: getModelToken(Post.name), useValue: mockPostModel },
+        { provide: getModelToken(LocationLog.name), useValue: mockLocationLogModel },
       ],
     }).compile();
 
@@ -349,6 +352,19 @@ describe('RunsService', () => {
       await service.create(VIEWER, dto([]));
       expect(saved()).toMatchObject({ startPublic: null });
     });
+
+    it('수집 확인자료(collect)를 남긴다 — 좌표 없이 점 개수만', async () => {
+      const coordinates: [number, number][] = [[127, 37.5], [127.001, 37.5], [127.002, 37.5]];
+      await service.create(VIEWER, dto(coordinates));
+      const [entries] = mockLocationLogModel.insertMany.mock.calls[0];
+      expect(entries).toEqual([expect.objectContaining({ userId: new Types.ObjectId(VIEWER), event: 'collect', points: 3, at: expect.any(Date) })]);
+      expect(JSON.stringify(entries)).not.toContain('37.5');
+    });
+
+    it('확인자료 기록이 실패해도 저장은 끝난다', async () => {
+      mockLocationLogModel.insertMany.mockRejectedValueOnce(new Error('down'));
+      await expect(service.create(VIEWER, dto([[127, 37.5], [127.001, 37.5]]))).resolves.toBeDefined();
+    });
   });
 
   describe('remove — 내 러닝 하나 지우기(C7)', () => {
@@ -373,6 +389,11 @@ describe('RunsService', () => {
       expect(mockPostModel.deleteMany).toHaveBeenCalledWith({ runId: runOid });
       expect(mockRunModel.deleteOne).toHaveBeenCalledWith({ _id: runOid });
       expect(order).toEqual(['posts', 'run']);
+      // 삭제 확인자료(delete). 러닝이 지워져도 확인자료는 남는다
+      expect(mockLocationLogModel.insertMany).toHaveBeenCalledWith(
+        [expect.objectContaining({ userId: new Types.ObjectId(VIEWER), runId: runOid, event: 'delete' })],
+        { ordered: false },
+      );
     });
 
     it('경로 이미지가 없으면 빈 주소는 빼고 돌려준다', async () => {

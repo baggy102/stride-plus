@@ -117,11 +117,17 @@ function render(content) {
 }
 
 if (require.main === module) {
-  const text = render(build());
+  const content = build();
+  const text = render(content);
   for (const target of TARGETS) {
     fs.mkdirSync(path.dirname(path.join(ROOT, target)), { recursive: true });
     fs.writeFileSync(path.join(ROOT, target), text);
     console.log(`wrote ${target}`);
+  }
+  // 배포 전에 채워야 할 자리 — 화면에 보이는 「[확인 필요」만 센다(<!-- 주석 -->은 빼고)
+  for (const doc of DOCS) {
+    const left = JSON.stringify(content[doc.key].blocks).split('[확인 필요').length - 1;
+    console.log(`${doc.file}: [확인 필요] ${left}곳`);
   }
 }
 

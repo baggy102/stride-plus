@@ -48,6 +48,7 @@ describe('AuthService', () => {
       // 동의 버전은 지금 시행 중인 약관 버전(LEGAL_VERSIONS) — 약관을 고쳐 버전을 올려도 이 테스트는 그대로
       expect(mockUsersService.create).toHaveBeenCalledWith('a@b.com', expect.any(String), 'alice', {
         ...LEGAL_VERSIONS,
+        over14: true,
         agreedAt: expect.any(Date),
       });
     });
