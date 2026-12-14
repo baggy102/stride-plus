@@ -1009,12 +1009,6 @@ export const LEGAL_CONTENT: Record<LegalKey, LegalDoc> = {
         "t": "li",
         "depth": 0,
         "marker": "•",
-        "text": "대표자: [확인 필요: 대표자 성명]"
-      },
-      {
-        "t": "li",
-        "depth": 0,
-        "marker": "•",
         "text": "주소: [확인 필요: 사업장 주소]"
       },
       {
