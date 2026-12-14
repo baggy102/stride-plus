@@ -50,7 +50,8 @@ describe('PostsService', () => {
       expect(mockPostModel.findOneAndUpdate).toHaveBeenCalledWith(
         { runId: RUN_ID },
         { $setOnInsert: { runId: RUN_ID, userId: USER_ID } },
-        { upsert: true, new: true },
+        // 있던 포스트가 시드 데이터여도 꼬리표(seedBatch)는 빼고 돌려준다
+        { upsert: true, new: true, projection: { seedBatch: 0 } },
       );
       expect(result).toBe(saved);
     });

@@ -1,0 +1,839 @@
+{
+  "description": "Stride+ 시드 코스 2차(경기). 사용자가 준 공공데이터 CSV(전국길관광정보표준데이터·경기도 산책로현황)에서 러닝에 맞는 길(하천·강변·호수·자전거길, 2~15km, 산길·도심 답사길·기존 코스와 겹치는 길 제외)만 골랐다. 경로를 OSM 지도 위에 그려 보고, 250m마다 차가 다니는 길 위인지 재서(OSRM car nearest 2.5m 안) 차도 위 구간이 많거나 차 없는 길이 없는 길(경기둘레길 가평23코스·흑천길)과 공식 경로가 재현되지 않는 길(김포 염하강철책길)은 뺐다. 웨이포인트는 Nominatim 검색 결과나 OSM 지물(하천 중심선·자전거길·저수지 외곽선)에서 잡았다. kind·area 뜻은 courses.json과 같다. 경로는 routes-gg2.json(build-routes.js --set=gg2), 검사는 check-routes.js --set=gg2",
+  "attribution": "Waypoint coordinates derived from OpenStreetMap data (© OpenStreetMap contributors, ODbL) via Nominatim and OSRM. Course names and lengths from 공공데이터포털 (전국길관광정보표준데이터, 경기도_산책로 현황).",
+  "generatedAt": "2026-12-14T02:25:52.350Z",
+  "courses": [
+    {
+      "id": "gg-guri-hangang",
+      "name": "구리둘레길 4코스 (한강코스모스길)",
+      "region": "경기 구리시",
+      "type": "one_way",
+      "expectedKm": 7,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(구리시): 구리둘레길(4코스) 7.0km, 구리자원회수시설(구리타워)→강동대교→구리한강시민공원→구리암사대교→고구려대장간마을. 경로는 OSM 한강북자전거길 위 점으로 잡음",
+      "waypoints": [
+        {
+          "name": "구리타워",
+          "lng": 127.160292,
+          "lat": 37.588875,
+          "kind": "place",
+          "src": "Nominatim way 1083938784",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "한강북자전거길 1",
+          "lng": 127.157918,
+          "lat": 37.579692,
+          "kind": "shape",
+          "src": "OSM 한강북 길 위 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "한강북자전거길 2",
+          "lng": 127.149671,
+          "lat": 37.575848,
+          "kind": "shape",
+          "src": "OSM 한강북 길 위 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "한강북자전거길 3",
+          "lng": 127.140253,
+          "lat": 37.574899,
+          "kind": "shape",
+          "src": "OSM 한강북 길 위 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "한강북자전거길 4",
+          "lng": 127.131331,
+          "lat": 37.572353,
+          "kind": "shape",
+          "src": "OSM 한강북 길 위 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "한강북자전거길 5",
+          "lng": 127.123338,
+          "lat": 37.568206,
+          "kind": "shape",
+          "src": "OSM 한강북 길 위 샘플",
+          "area": "경기도 구리시"
+        },
+        {
+          "name": "고구려대장간마을",
+          "lng": 127.114993,
+          "lat": 37.563816,
+          "kind": "place",
+          "src": "Nominatim node 13076502883",
+          "area": "경기도 구리시"
+        }
+      ]
+    },
+    {
+      "id": "gg-gapyeong-bukhan",
+      "name": "북한강강변길 (대성리역~청평역)",
+      "region": "경기 가평군",
+      "type": "one_way",
+      "expectedKm": 9,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(가평군): 북한강강변길 9.0km, 대성리역→대성국민관광단지→청평대교(밑)→내수면연구소→청평역. 경로는 OSM 북한강 자전거길 위 점으로 잡음",
+      "waypoints": [
+        {
+          "name": "대성리역",
+          "lng": 127.379587,
+          "lat": 37.683852,
+          "kind": "place",
+          "src": "Nominatim node 3408318907",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 1",
+          "lng": 127.384295,
+          "lat": 37.693748,
+          "kind": "shape",
+          "src": "OSM 북한강자전거길 길 위 샘플",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 2",
+          "lng": 127.389384,
+          "lat": 37.703146,
+          "kind": "shape",
+          "src": "OSM 북한강자전거길 길 위 샘플",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 3",
+          "lng": 127.39644,
+          "lat": 37.711891,
+          "kind": "shape",
+          "src": "OSM 북한강자전거길 길 위 샘플",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 4",
+          "lng": 127.405094,
+          "lat": 37.719705,
+          "kind": "shape",
+          "src": "OSM 북한강자전거길 길 위 샘플",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 5",
+          "lng": 127.409417,
+          "lat": 37.727416,
+          "kind": "shape",
+          "src": "OSM 북한강자전거길 길 위 샘플",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 6",
+          "lng": 127.414399,
+          "lat": 37.733191,
+          "kind": "shape",
+          "src": "OSM 북한강자전거길 길 위 샘플",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "청평역",
+          "lng": 127.426636,
+          "lat": 37.735508,
+          "kind": "place",
+          "src": "Nominatim node 5881815521",
+          "area": "경기도 가평군"
+        }
+      ]
+    },
+    {
+      "id": "gg-gapyeong-21",
+      "name": "경기둘레길 가평21코스 (가평역~상천역)",
+      "region": "경기 가평군",
+      "type": "one_way",
+      "expectedKm": 9,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(경기관광공사): 경기둘레길 가평21코스 9.0km, 가평역→사이클테마공원→에덴스포츠타운→상천역. 경로는 OSM 북한강 자전거길 위 점으로 잡음",
+      "waypoints": [
+        {
+          "name": "가평역",
+          "lng": 127.510762,
+          "lat": 37.814518,
+          "kind": "place",
+          "src": "Nominatim node 5881583288",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 1",
+          "lng": 127.497367,
+          "lat": 37.807674,
+          "kind": "shape",
+          "src": "OSM 북한강 자전거길 길 위 점",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 2",
+          "lng": 127.478699,
+          "lat": 37.794139,
+          "kind": "shape",
+          "src": "OSM 북한강 자전거길 길 위 점",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 3",
+          "lng": 127.465991,
+          "lat": 37.785857,
+          "kind": "shape",
+          "src": "OSM 북한강 자전거길 길 위 점",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "북한강 자전거길 4",
+          "lng": 127.459454,
+          "lat": 37.772792,
+          "kind": "shape",
+          "src": "OSM 북한강 자전거길 길 위 점",
+          "area": "경기도 가평군"
+        },
+        {
+          "name": "상천역",
+          "lng": 127.454432,
+          "lat": 37.770164,
+          "kind": "place",
+          "src": "Nominatim node 5881815796",
+          "area": "경기도 가평군"
+        }
+      ]
+    },
+    {
+      "id": "gg-hanam-wiryesarang",
+      "name": "위례사랑길 (산곡천~팔당댐)",
+      "region": "경기 하남시",
+      "type": "one_way",
+      "expectedKm": 5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(하남시): 위례사랑길 5.0km, 산곡천 하류→닭바위→연리목→도미나루→두껍바위→팔당댐. 중간 지점은 OSM에 없어 시점·종점을 잡고, 그 사이 경로 위에 형상점 2개를 둠",
+      "waypoints": [
+        {
+          "name": "산곡천 하류",
+          "lng": 127.227888,
+          "lat": 37.537822,
+          "kind": "shape",
+          "src": "Nominatim way 715296730 (OSRM nearest 10m, 산곡천변 자전거도로)",
+          "area": "경기도 하남시"
+        },
+        {
+          "name": "위례사랑길 경로 33% 지점",
+          "lng": 127.243151,
+          "lat": 37.540544,
+          "kind": "shape",
+          "src": "routes-gg2.json 경로 위 점(웨이포인트 간격 보강)",
+          "area": "경기도 하남시"
+        },
+        {
+          "name": "위례사랑길 경로 66% 지점",
+          "lng": 127.260554,
+          "lat": 37.532726,
+          "kind": "shape",
+          "src": "routes-gg2.json 경로 위 점(웨이포인트 간격 보강)",
+          "area": "경기도 하남시"
+        },
+        {
+          "name": "팔당댐 남단",
+          "lng": 127.278158,
+          "lat": 37.525166,
+          "kind": "shape",
+          "src": "Nominatim way 200227270 남쪽 끝 (OSRM nearest 35m, 팔당댐 공도교)",
+          "area": "경기도 하남시"
+        }
+      ]
+    },
+    {
+      "id": "gg-icheon-jukdang",
+      "name": "죽당천 둘레길",
+      "region": "경기 이천시",
+      "type": "one_way",
+      "expectedKm": 3.4,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(이천시): 죽당천 둘레길 3.4km, 죽당천산책길 시작점→죽당천삼거리→고실2교→고실1교→신죽당교. 시작점은 OSM 죽당천 상류 300m 지점(정확한 위치 자료 없음)",
+      "waypoints": [
+        {
+          "name": "죽당천 산책로 시작점",
+          "lng": 127.483064,
+          "lat": 37.25817,
+          "kind": "shape",
+          "src": "OSM 죽당천 상류 300m (OSRM nearest 36m, 경충대로)",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "죽당천 산책로 2",
+          "lng": 127.489256,
+          "lat": 37.260953,
+          "kind": "shape",
+          "src": "OSM 죽당천 중심선 좌측 샘플(OSRM nearest)",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "죽당천 산책로 3",
+          "lng": 127.495651,
+          "lat": 37.262782,
+          "kind": "shape",
+          "src": "OSM 죽당천 중심선 좌측 샘플(OSRM nearest)",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "죽당천 산책로 4",
+          "lng": 127.499379,
+          "lat": 37.267151,
+          "kind": "shape",
+          "src": "OSM 죽당천 중심선 좌측 샘플(OSRM nearest)",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "고실1교",
+          "lng": 127.502897,
+          "lat": 37.271857,
+          "kind": "place",
+          "src": "Nominatim way 419881068",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "신죽당교",
+          "lng": 127.505956,
+          "lat": 37.279899,
+          "kind": "place",
+          "src": "Nominatim way 419881063",
+          "area": "경기도 이천시"
+        }
+      ]
+    },
+    {
+      "id": "gg-icheon-sinduncheon",
+      "name": "신둔천 예쁜길",
+      "region": "경기 이천시",
+      "type": "one_way",
+      "expectedKm": 3.3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(이천시): 신둔천 예쁜길 3.3km, 신둔천자전거대여소→능안한내교→증포교→복하천합류부",
+      "waypoints": [
+        {
+          "name": "능안한내교",
+          "lng": 127.448105,
+          "lat": 37.303108,
+          "kind": "place",
+          "src": "Nominatim way 914143930",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "증포교",
+          "lng": 127.459486,
+          "lat": 37.299555,
+          "kind": "place",
+          "src": "Nominatim way 1499568454",
+          "area": "경기도 이천시"
+        },
+        {
+          "name": "복하천 합류부",
+          "lng": 127.4788,
+          "lat": 37.293,
+          "kind": "place",
+          "src": "OSM 신둔천 하류 끝",
+          "area": "경기도 이천시"
+        }
+      ]
+    },
+    {
+      "id": "gg-yangpyeong-beodeunamu",
+      "name": "버드나무나루께길 (물소리길 4코스)",
+      "region": "경기 양평군",
+      "type": "one_way",
+      "expectedKm": 10.5,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(양평군)·경기도 산책로현황: 버드나무나루께길(물소리길 4코스) 10.5km, 양평역→갈산공원→현덕교→흑천 자전거길→흑천교→산길→원덕초등학교→원덕역. 흑천교 뒤 산길 구간은 OSRM이 고른 길이라 원래 길과 다를 수 있음",
+      "waypoints": [
+        {
+          "name": "양평역",
+          "lng": 127.491897,
+          "lat": 37.492847,
+          "kind": "place",
+          "src": "Nominatim node 5889532068",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "갈산공원",
+          "lng": 127.495418,
+          "lat": 37.484279,
+          "kind": "place",
+          "src": "Nominatim way 938020938",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "남한강 자전거길 1",
+          "lng": 127.500745,
+          "lat": 37.459284,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "남한강 자전거길 2",
+          "lng": 127.502338,
+          "lat": 37.456008,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "남한강 자전거길 3",
+          "lng": 127.50466,
+          "lat": 37.453344,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "현덕교",
+          "lng": 127.505436,
+          "lat": 37.452455,
+          "kind": "place",
+          "src": "Nominatim way 633523732",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "흑천 자전거길 2",
+          "lng": 127.512194,
+          "lat": 37.457075,
+          "kind": "shape",
+          "src": "OSM 흑천 중심선 우측 샘플(OSRM nearest)",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "흑천 자전거길 3",
+          "lng": 127.51836,
+          "lat": 37.461319,
+          "kind": "shape",
+          "src": "OSM 흑천 중심선 우측 샘플(OSRM nearest)",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "원덕초등학교",
+          "lng": 127.542461,
+          "lat": 37.46823,
+          "kind": "place",
+          "src": "Nominatim way 862677078",
+          "area": "경기도 양평군"
+        },
+        {
+          "name": "원덕역",
+          "lng": 127.54687,
+          "lat": 37.468766,
+          "kind": "place",
+          "src": "Nominatim node 1169237755",
+          "area": "경기도 양평군"
+        }
+      ]
+    },
+    {
+      "id": "gg-yeoju-34",
+      "name": "경기둘레길 여주34코스 (신륵사~한강문화관)",
+      "region": "경기 여주시",
+      "type": "one_way",
+      "expectedKm": 7,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(경기관광공사): 경기둘레길 여주34코스 7.0km, 신륵사→영월근린공원→금은모래캠핑장→금은모래강변공원→한강문화관. 경로는 OSM 남한강 자전거길 위 점으로 잡음",
+      "waypoints": [
+        {
+          "name": "신륵사",
+          "lng": 127.661566,
+          "lat": 37.297627,
+          "kind": "place",
+          "src": "Nominatim node 2632031838",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "영월근린공원 앞 강변",
+          "lng": 127.64769,
+          "lat": 37.295454,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 2",
+          "lng": 127.65342,
+          "lat": 37.29284,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 3",
+          "lng": 127.662304,
+          "lat": 37.293506,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 여주보 1",
+          "lng": 127.676554,
+          "lat": 37.286465,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 여주보 2",
+          "lng": 127.67868,
+          "lat": 37.282749,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 여주보 3",
+          "lng": 127.680507,
+          "lat": 37.278936,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "한강문화관",
+          "lng": 127.680018,
+          "lat": 37.277724,
+          "kind": "place",
+          "src": "Nominatim way 625717428",
+          "area": "경기도 여주시"
+        }
+      ]
+    },
+    {
+      "id": "gg-yeoju-neoreundeul",
+      "name": "여강길 9코스 너른들길",
+      "region": "경기 여주시",
+      "type": "one_way",
+      "expectedKm": 11.8,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(여주시): 여강길 9코스 너른들길 11.8km, 당남리섬입구→당남리섬→피넛교→이포보오토캠핑장→여주저류지→후포교→어량진나루터→천남공원. 경로는 OSM 남한강 자전거길 위 점으로 잡음",
+      "waypoints": [
+        {
+          "name": "당남리섬",
+          "lng": 127.543018,
+          "lat": 37.395451,
+          "kind": "place",
+          "src": "Nominatim way 584120737",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 당남리 1",
+          "lng": 127.548411,
+          "lat": 37.391504,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 당남리 2",
+          "lng": 127.551503,
+          "lat": 37.38814,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 양촌 1",
+          "lng": 127.549525,
+          "lat": 37.380138,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 양촌 2",
+          "lng": 127.559126,
+          "lat": 37.373581,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 양촌 3",
+          "lng": 127.564998,
+          "lat": 37.364687,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 양촌 4",
+          "lng": 127.576293,
+          "lat": 37.359303,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 양촌 5",
+          "lng": 127.587187,
+          "lat": 37.35341,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 양촌 6",
+          "lng": 127.598454,
+          "lat": 37.348821,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 천남 1",
+          "lng": 127.607057,
+          "lat": 37.341468,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "남한강 자전거길 천남 2",
+          "lng": 127.613657,
+          "lat": 37.333404,
+          "kind": "shape",
+          "src": "OSM 남한강자전거길 길 위 샘플",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "천남공원",
+          "lng": 127.613008,
+          "lat": 37.32996,
+          "kind": "place",
+          "src": "Nominatim way 1159009776",
+          "area": "경기도 여주시"
+        }
+      ]
+    },
+    {
+      "id": "gg-yeoju-bucheoul",
+      "name": "여강길 7코스 부처울습지길",
+      "region": "경기 여주시",
+      "type": "one_way",
+      "expectedKm": 9.3,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(여주시): 여강길 7코스 부처울습지길 9.3km, 상백2리마을회관→상백리선착장→부처울습지→상백교→계신리→삼신당→이포나루터→이포보홍보관→당남리섬입구",
+      "waypoints": [
+        {
+          "name": "상백리 마을 강변",
+          "lng": 127.55511,
+          "lat": 37.357106,
+          "kind": "shape",
+          "src": "Nominatim node 415154751 부근 (OSRM nearest 189m, 웃다리실길)",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "상백교",
+          "lng": 127.542976,
+          "lat": 37.364184,
+          "kind": "place",
+          "src": "Nominatim way 589179014",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "이포보 서단",
+          "lng": 127.537138,
+          "lat": 37.404038,
+          "kind": "shape",
+          "src": "이포보(Nominatim way 581573938) 서쪽 끝 (OSRM nearest 68m, 이포보)",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "이포보 동단",
+          "lng": 127.54045,
+          "lat": 37.404826,
+          "kind": "shape",
+          "src": "이포보 동쪽 끝 (OSRM nearest 108m, 이포보)",
+          "area": "경기도 여주시"
+        },
+        {
+          "name": "당남리섬 입구",
+          "lng": 127.545473,
+          "lat": 37.396496,
+          "kind": "shape",
+          "src": "당남리섬(Nominatim way 584120737) 동쪽 강변 (OSRM nearest 2m)",
+          "area": "경기도 여주시"
+        }
+      ]
+    },
+    {
+      "id": "gg-suwon-doran",
+      "name": "수원팔색길 도란길",
+      "region": "경기 수원시 영통구",
+      "type": "loop",
+      "expectedKm": 11,
+      "expectedKmBasis": "source",
+      "sourceUrl": "https://www.data.go.kr/data/15017321/standard.do",
+      "sourceNote": "전국길관광정보표준데이터(수원시): 수원팔색길 도란길 11.0km 순환, 영통중앙공원→영흥숲공원→원천리천→머내생태공원→곡반정교→영동초교→영통중앙공원. 원천리천 구간은 OSM 원천리천 산책로 위 점, 곡반정교 직전에서 돌아 나옴",
+      "waypoints": [
+        {
+          "name": "영통중앙공원",
+          "lng": 127.070577,
+          "lat": 37.254813,
+          "kind": "place",
+          "src": "Nominatim way 88303682",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "영흥자연공원",
+          "lng": 127.070895,
+          "lat": 37.261953,
+          "kind": "place",
+          "src": "Nominatim way 170349354",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 1",
+          "lng": 127.061516,
+          "lat": 37.270163,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 2",
+          "lng": 127.058979,
+          "lat": 37.268707,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 3",
+          "lng": 127.055717,
+          "lat": 37.267027,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 하류 1",
+          "lng": 127.051233,
+          "lat": 37.264569,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 하류 2",
+          "lng": 127.049615,
+          "lat": 37.258937,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 하류 3",
+          "lng": 127.045263,
+          "lat": 37.254271,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 하류 4",
+          "lng": 127.041503,
+          "lat": 37.249496,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "원천리천 산책로 하류 5",
+          "lng": 127.040308,
+          "lat": 37.245677,
+          "kind": "shape",
+          "src": "OSM 원천리천산책로 길 위 샘플",
+          "area": "경기도 수원시 영통구"
+        },
+        {
+          "name": "영동초등학교",
+          "lng": 127.066149,
+          "lat": 37.249922,
+          "kind": "place",
+          "src": "Nominatim way 171979966",
+          "area": "경기도 수원시 영통구"
+        }
+      ]
+    },
+    {
+      "id": "gg-hwaseong-botong",
+      "name": "보통저수지 산책로",
+      "region": "경기 화성시",
+      "type": "loop",
+      "expectedKm": 3.1,
+      "expectedKmBasis": "estimate",
+      "sourceUrl": "https://www.data.go.kr/data/15154196/fileData.do",
+      "sourceNote": "경기도 산책로현황: 보통저수지 산책로(정남면 보통리). 원자료에 길이가 없어 OSM 저수지 둘레 경로를 잰 값(약 3.1km)을 기준 거리로 씀",
+      "waypoints": [
+        {
+          "name": "보통저수지 둘레 1",
+          "lng": 126.973376,
+          "lat": 37.189486,
+          "kind": "shape",
+          "src": "OSM 보통저수지(way 37220865) 바깥 20m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "보통저수지 둘레 2",
+          "lng": 126.972318,
+          "lat": 37.192708,
+          "kind": "shape",
+          "src": "OSM 보통저수지(way 37220865) 바깥 20m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "보통저수지 둘레 3",
+          "lng": 126.970729,
+          "lat": 37.196283,
+          "kind": "shape",
+          "src": "OSM 보통저수지(way 37220865) 바깥 20m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "보통저수지 둘레 4",
+          "lng": 126.9751,
+          "lat": 37.19677,
+          "kind": "shape",
+          "src": "OSM 보통저수지(way 37220865) 바깥 20m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "보통저수지 둘레 5",
+          "lng": 126.977025,
+          "lat": 37.193216,
+          "kind": "shape",
+          "src": "OSM 보통저수지(way 37220865) 바깥 20m 샘플",
+          "area": "경기도 화성시"
+        },
+        {
+          "name": "보통저수지 둘레 6",
+          "lng": 126.978291,
+          "lat": 37.189846,
+          "kind": "shape",
+          "src": "OSM 보통저수지(way 37220865) 바깥 20m 샘플",
+          "area": "경기도 화성시"
+        }
+      ]
+    }
+  ]
+}
