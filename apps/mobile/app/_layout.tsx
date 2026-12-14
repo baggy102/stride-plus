@@ -56,8 +56,10 @@ export default function RootLayout() {
     if (isHydrating) return;
     const inAuthGroup = segments[0] === '(auth)';
     const atRoot = (segments as string[]).length === 0;
+    // 약관 보기는 가입 2단계(로그인 전)에서도 연다
+    const isPublicScreen = (segments[0] as string | undefined) === 'legal';
 
-    if (!isAuthenticated && !inAuthGroup) {
+    if (!isAuthenticated && !inAuthGroup && !isPublicScreen) {
       router.replace('/(auth)/login');
     } else if (isAuthenticated && (inAuthGroup || atRoot)) {
       router.replace('/(tabs)/feed');

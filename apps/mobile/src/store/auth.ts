@@ -191,10 +191,11 @@ export const useAuthStore = create<AuthStore>((set, get) => {
           username,
           email,
           password,
-          // 가입 화면은 필수 약관 3종에 모두 동의해야 이 함수를 부른다(C5)
+          // 가입 화면은 필수 약관 3종 동의와 만 14세 이상 확인을 모두 체크해야 이 함수를 부른다(C5)
           termsVersion: LEGAL_VERSIONS.terms,
           privacyVersion: LEGAL_VERSIONS.privacy,
           locationVersion: LEGAL_VERSIONS.location,
+          over14: true,
         });
         await startSession(data);
       } catch (e) {

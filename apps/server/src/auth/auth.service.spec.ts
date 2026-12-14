@@ -8,6 +8,7 @@ import { mongo } from 'mongoose';
 import { AuthService } from './auth.service';
 import { RefreshToken } from './auth.schema';
 import { UsersService } from '../users/users.service';
+import { LEGAL_VERSIONS } from './legal-versions';
 
 const mockRefreshTokenModel = { findOne: jest.fn(), create: jest.fn(), deleteOne: jest.fn() };
 const mockUsersService = { findByEmail: jest.fn(), findById: jest.fn(), create: jest.fn() };
@@ -44,10 +45,10 @@ describe('AuthService', () => {
       expect(result).toHaveProperty('accessToken');
       expect(result).toHaveProperty('refreshToken');
       expect(result.user.email).toBe('a@b.com');
+      // 동의 버전은 지금 시행 중인 약관 버전(LEGAL_VERSIONS) — 약관을 고쳐 버전을 올려도 이 테스트는 그대로
       expect(mockUsersService.create).toHaveBeenCalledWith('a@b.com', expect.any(String), 'alice', {
-        terms: '2026-11-01',
-        privacy: '2026-11-01',
-        location: '2026-11-01',
+        ...LEGAL_VERSIONS,
+        over14: true,
         agreedAt: expect.any(Date),
       });
     });

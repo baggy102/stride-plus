@@ -10,7 +10,9 @@ const mockRunsService = {
   findById: jest.fn(),
   density: jest.fn(),
   newCells: jest.fn(),
+  remove: jest.fn(),
 };
+const mockStorage = { save: jest.fn(), remove: jest.fn() };
 
 const REQ = { user: { sub: 'me' } };
 
@@ -22,7 +24,7 @@ describe('RunsController', () => {
       controllers: [RunsController],
       providers: [
         { provide: RunsService, useValue: mockRunsService },
-        { provide: StorageService, useValue: { save: jest.fn() } },
+        { provide: StorageService, useValue: mockStorage },
       ],
     }).compile();
 
@@ -103,5 +105,18 @@ describe('RunsController', () => {
     const result = await controller.newCells(REQ, { lat: 37.5, lng: 127, radius: 2000 });
     expect(mockRunsService.newCells).toHaveBeenCalledWith('me', 37.5, 127, 2000);
     expect(result).toEqual(value);
+  });
+
+  it('remove — 서비스가 돌려준 업로드 파일을 지운다', async () => {
+    mockRunsService.remove.mockResolvedValue(['/uploads/p1.jpg']);
+    await expect(controller.remove(REQ, 'run1')).resolves.toBeUndefined();
+    expect(mockRunsService.remove).toHaveBeenCalledWith('me', 'run1');
+    expect(mockStorage.remove).toHaveBeenCalledWith(['/uploads/p1.jpg']);
+  });
+
+  it('remove — 서비스가 거절하면(남의 러닝 등) 파일을 지우지 않는다', async () => {
+    mockRunsService.remove.mockRejectedValue(new Error('not_run_owner'));
+    await expect(controller.remove(REQ, 'run1')).rejects.toThrow('not_run_owner');
+    expect(mockStorage.remove).not.toHaveBeenCalled();
   });
 });

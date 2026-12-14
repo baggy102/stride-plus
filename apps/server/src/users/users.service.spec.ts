@@ -9,6 +9,7 @@ import { User } from './users.schema';
 import { Run } from '../runs/runs.schema';
 import { Post } from '../posts/posts.schema';
 import { RefreshToken } from '../auth/auth.schema';
+import { LocationLog } from '../runs/location-log.schema';
 import { ConfigService } from '@nestjs/config';
 import { StorageService } from '../storage/storage.service';
 
@@ -16,6 +17,7 @@ const execOf = (value: unknown = {}) => ({ exec: jest.fn().mockResolvedValue(val
 
 const mockUserModel = {
   findOne: jest.fn(),
+  find: jest.fn(),
   findById: jest.fn(),
   create: jest.fn(),
   updateMany: jest.fn(),
@@ -26,6 +28,7 @@ const mockUserModel = {
 const mockRunModel = { find: jest.fn(), deleteMany: jest.fn() };
 const mockPostModel = { deleteMany: jest.fn(), updateMany: jest.fn() };
 const mockRefreshTokenModel = { deleteMany: jest.fn() };
+const mockLocationLogModel = { deleteMany: jest.fn() };
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -38,6 +41,7 @@ describe('UsersService', () => {
         { provide: getModelToken(Run.name), useValue: mockRunModel },
         { provide: getModelToken(Post.name), useValue: mockPostModel },
         { provide: getModelToken(RefreshToken.name), useValue: mockRefreshTokenModel },
+        { provide: getModelToken(LocationLog.name), useValue: mockLocationLogModel },
         // S3 설정이 없으면 로컬 uploads 폴더 모드
         StorageService,
         { provide: ConfigService, useValue: { get: () => undefined } },
@@ -125,6 +129,31 @@ describe('UsersService', () => {
       );
     });
 
+    it('blockedUsers — 차단한 순서대로 닉네임과 함께, 탈퇴한 사용자는 뺀다', async () => {
+      const GONE = '64b7f0c2a1b2c3d4e5f60712';
+      const THIRD = '64b7f0c2a1b2c3d4e5f60713';
+      mockUserModel.findById.mockReturnValue({
+        select: () => ({ lean: () => execOf({ blocked: [THIRD, GONE, TARGET].map((id) => new Types.ObjectId(id)) }) }),
+      });
+      mockUserModel.find.mockReturnValue({
+        select: () => ({ lean: () => execOf([
+          { _id: new Types.ObjectId(TARGET), username: '러너A' },
+          { _id: new Types.ObjectId(THIRD), username: '러너C' },
+        ]) }),
+      });
+
+      expect(await service.blockedUsers(ME)).toEqual([
+        { _id: THIRD, username: '러너C' },
+        { _id: TARGET, username: '러너A' },
+      ]);
+    });
+
+    it('blockedUsers — 차단한 사용자가 없으면 조회 없이 빈 목록', async () => {
+      mockUserModel.findById.mockReturnValue({ select: () => ({ lean: () => execOf({ blocked: [] }) }) });
+      expect(await service.blockedUsers(ME)).toEqual([]);
+      expect(mockUserModel.find).not.toHaveBeenCalled();
+    });
+
     it('isBlocking — 내 blocked에 있으면 true, 형식이 틀리면 false', async () => {
       mockUserModel.exists.mockResolvedValue({ _id: ME });
       expect(await service.isBlocking(ME, TARGET)).toBe(true);
@@ -153,6 +182,7 @@ describe('UsersService', () => {
       mockRunModel.deleteMany.mockImplementation(track('runs.deleteMany'));
       mockUserModel.updateMany.mockImplementation(track('users.updateMany'));
       mockRefreshTokenModel.deleteMany.mockImplementation(track('tokens.deleteMany'));
+      mockLocationLogModel.deleteMany.mockImplementation(track('locationLogs.deleteMany'));
       mockUserModel.deleteOne.mockImplementation(track('users.deleteOne'));
       unlinkSpy = jest.spyOn(fs, 'unlink').mockResolvedValue(undefined);
     });
@@ -163,7 +193,11 @@ describe('UsersService', () => {
       await service.deleteAccount(USER_ID);
 
       expect(mockPostModel.deleteMany).toHaveBeenCalledWith({ $or: [{ userId: oid }, { runId: { $in: [runId] } }] });
-      expect(mockPostModel.updateMany).toHaveBeenCalledWith({ likes: oid }, { $pull: { likes: oid } });
+      // 응원(likes)과 응원 기록(cheerLog, N1 집계)을 함께 뺀다
+      expect(mockPostModel.updateMany).toHaveBeenCalledWith(
+        { $or: [{ likes: oid }, { 'cheerLog.userId': oid }] },
+        { $pull: { likes: oid, cheerLog: { userId: oid } } },
+      );
       expect(mockRunModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
       expect(mockUserModel.updateMany).toHaveBeenCalledWith(
         { $or: [{ following: oid }, { blocked: oid }] },
@@ -172,6 +206,8 @@ describe('UsersService', () => {
       expect(mockRefreshTokenModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
       expect(mockUserModel.deleteOne).toHaveBeenCalledWith({ _id: oid });
       expect(order[order.length - 1]).toBe('users.deleteOne');
+      // 동의 전부 철회 — 위치정보 확인자료도 함께 파기(위치정보법 제24조④)
+      expect(mockLocationLogModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
     });
 
     it('업로드 파일은 파일명만으로 uploads 폴더 안에서 지운다', async () => {

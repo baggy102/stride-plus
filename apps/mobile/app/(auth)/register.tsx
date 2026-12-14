@@ -13,14 +13,17 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/auth';
-import { BackIcon, CheckIcon, ChevronIcon, CloseIcon, EyeIcon } from '@/components/icons';
+import { BackIcon, CheckIcon, ChevronIcon, EyeIcon } from '@/components/icons';
 import { LEGAL_DOCS, type LegalKey } from '@/config/legal';
 import { useColors } from '@/theme/useColors';
 import { FONT } from '@/theme/fonts';
 import type { Palette } from '@/theme/colors';
 
 const EMAIL_PATTERN = /.+@.+\..+/;
-const NO_AGREEMENTS: Record<LegalKey, boolean> = { terms: false, privacy: false, location: false };
+// 약관 3종 동의 + 만 14세 이상 확인(위치정보법 제25조 — 만 14세 미만은 가입을 받지 않는다)
+type AgreeKey = LegalKey | 'over14';
+const NO_AGREEMENTS: Record<AgreeKey, boolean> = { over14: false, terms: false, privacy: false, location: false };
+const ALL_AGREEMENTS: Record<AgreeKey, boolean> = { over14: true, terms: true, privacy: true, location: true };
 
 // 고칠 입력이 1단계(정보 입력)에 있는 서버 오류 코드(apps/server auth.service.ts · auth/dto)
 const STEP1_CODES = new Set([
@@ -63,7 +66,6 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(NO_AGREEMENTS);
-  const [noticeVisible, setNoticeVisible] = useState(false);
   const { register, isLoading, error, errorCode, clearError } = useAuthStore();
 
   useEffect(() => () => { clearError(); }, []);
@@ -75,7 +77,8 @@ export default function RegisterScreen() {
   }, [error]);
 
   const step1Valid = username.trim().length >= 2 && EMAIL_PATTERN.test(email) && password.length >= 8;
-  const allAgreed = LEGAL_DOCS.every((doc) => agreed[doc.key]);
+  const allAgreed = Object.values(agreed).every(Boolean);
+  const toggle = (key: AgreeKey) => setAgreed((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const goBack = () => {
     if (step === 2) setStep(1);
@@ -171,13 +174,13 @@ export default function RegisterScreen() {
         <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.titleBlock}>
             <Text style={styles.title}>약관에 동의해 주세요</Text>
-            <Text style={styles.subtitle}>가입하려면 필수 항목 3개에 모두 동의해야 해요.</Text>
+            <Text style={styles.subtitle}>가입하려면 필수 항목 4개를 모두 체크해야 해요.</Text>
           </View>
 
           <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: allAgreed }}
-            onPress={() => setAgreed(allAgreed ? NO_AGREEMENTS : { terms: true, privacy: true, location: true })}
+            onPress={() => setAgreed(allAgreed ? NO_AGREEMENTS : ALL_AGREEMENTS)}
             style={styles.allCard}
           >
             <Checkbox on={allAgreed} c={c} />
@@ -185,13 +188,30 @@ export default function RegisterScreen() {
           </Pressable>
 
           <View>
+            <View style={styles.agreeRow}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: agreed.over14 }}
+                accessibilityLabel="[필수] 만 14세 이상이에요"
+                onPress={() => toggle('over14')}
+                style={styles.agreeToggle}
+              >
+                <Checkbox on={agreed.over14} c={c} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.agreeLabel}>
+                    <Text style={styles.required}>[필수]</Text> 만 14세 이상이에요
+                  </Text>
+                  <Text style={styles.agreeSub}>만 14세 미만은 가입할 수 없어요</Text>
+                </View>
+              </Pressable>
+            </View>
             {LEGAL_DOCS.map((doc) => (
               <View key={doc.key} style={styles.agreeRow}>
                 <Pressable
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: agreed[doc.key] }}
                   accessibilityLabel={`[필수] ${doc.label}`}
-                  onPress={() => setAgreed((prev) => ({ ...prev, [doc.key]: !prev[doc.key] }))}
+                  onPress={() => toggle(doc.key)}
                   style={styles.agreeToggle}
                 >
                   <Checkbox on={agreed[doc.key]} c={c} />
@@ -205,7 +225,7 @@ export default function RegisterScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${doc.label} 보기`}
-                  onPress={() => setNoticeVisible(true)}
+                  onPress={() => router.push(`/legal/${doc.key}`)}
                   style={styles.viewBtn}
                 >
                   <ChevronIcon color={c.text2} />
@@ -219,13 +239,6 @@ export default function RegisterScreen() {
       )}
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        {/* 약관 공개 페이지(F5) 전까지 안내만 띄운다 — 캔버스 결정 */}
-        {step === 2 && noticeVisible && (
-          <Pressable accessibilityRole="button" accessibilityLabel="약관 페이지를 준비하고 있어요. 닫기" onPress={() => setNoticeVisible(false)} style={styles.notice}>
-            <Text style={styles.noticeText}>약관 페이지를 준비하고 있어요</Text>
-            <CloseIcon color={c.text2} />
-          </Pressable>
-        )}
         {step === 1 ? (
           <Pressable
             accessibilityRole="button"
@@ -295,12 +308,6 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   agreeSub: { fontFamily: FONT.regular, fontSize: 12, lineHeight: 16, color: c.text2 },
   viewBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 24, paddingTop: 8, gap: 12 },
-  notice: {
-    marginHorizontal: -8, height: 56, paddingHorizontal: 16, borderRadius: 16,
-    borderWidth: 1, borderColor: c.border, backgroundColor: c.surface2,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-  },
-  noticeText: { fontFamily: FONT.regular, fontSize: 15, color: c.text },
   button: { height: 54, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
   buttonDisabled: { backgroundColor: c.surface2 },
   buttonText: { fontFamily: FONT.semibold, fontSize: 16, color: c.ink },

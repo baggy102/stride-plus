@@ -6,6 +6,7 @@ import { User, UserSchema } from './users.schema';
 import { Run, RunSchema } from '../runs/runs.schema';
 import { Post, PostSchema } from '../posts/posts.schema';
 import { RefreshToken, RefreshTokenSchema } from '../auth/auth.schema';
+import { LocationLog, LocationLogSchema } from '../runs/location-log.schema';
 
 @Module({
   imports: [
@@ -15,6 +16,8 @@ import { RefreshToken, RefreshTokenSchema } from '../auth/auth.schema';
       { name: Run.name, schema: RunSchema },
       { name: Post.name, schema: PostSchema },
       { name: RefreshToken.name, schema: RefreshTokenSchema },
+      // 계정 삭제 때 지운 러닝을 확인자료에 남긴다
+      { name: LocationLog.name, schema: LocationLogSchema },
     ]),
   ],
   controllers: [UsersController],

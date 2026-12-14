@@ -27,9 +27,9 @@ export class AuthService {
     const existing = await this.usersService.findByEmail(email);
     if (existing) throw new ConflictException('Email already in use');
     const passwordHash = await bcrypt.hash(password, 10);
-    // 동의 버전은 RegisterDto가 현재 버전과 같은지 검증했다
+    // 동의 버전과 만 14세 이상 확인은 RegisterDto가 검증했다
     const user = await this.usersService
-      .create(email, passwordHash, username, { ...LEGAL_VERSIONS, agreedAt: new Date() })
+      .create(email, passwordHash, username, { ...LEGAL_VERSIONS, over14: true, agreedAt: new Date() })
       .catch((error: unknown) => {
         // 동시에 같은 이메일로 가입하면 위 검사를 둘 다 통과한다 — 유니크 인덱스 위반도 409로
         if (error instanceof mongo.MongoServerError && error.code === 11000) throw new ConflictException('Email already in use');

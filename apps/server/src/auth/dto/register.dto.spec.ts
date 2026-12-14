@@ -12,6 +12,7 @@ const VALID = {
   termsVersion: LEGAL_VERSIONS.terms,
   privacyVersion: LEGAL_VERSIONS.privacy,
   locationVersion: LEGAL_VERSIONS.location,
+  over14: true,
 };
 
 const consentErrors = async (body: object) =>
@@ -42,5 +43,21 @@ describe('RegisterDto 약관 동의', () => {
 
   it('지난 버전에 동의했으면 consent_required', async () => {
     expect(await consentErrors({ ...VALID, termsVersion: '2020-01-01' })).toEqual(['termsVersion']);
+  });
+});
+
+describe('RegisterDto 만 14세 이상 확인', () => {
+  const ageErrors = async (body: object) =>
+    (await validate(plainToInstance(RegisterDto, body)))
+      .filter((e) => Object.values(e.constraints ?? {}).includes('age_confirmation_required'))
+      .map((e) => e.property);
+
+  it('확인이 빠지면 age_confirmation_required', async () => {
+    expect(await ageErrors({ ...VALID, over14: undefined })).toEqual(['over14']);
+  });
+
+  it('false나 문자열 "true"도 통과시키지 않는다', async () => {
+    expect(await ageErrors({ ...VALID, over14: false })).toEqual(['over14']);
+    expect(await ageErrors({ ...VALID, over14: 'true' })).toEqual(['over14']);
   });
 });

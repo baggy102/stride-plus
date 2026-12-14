@@ -7,6 +7,7 @@ import { startPublic, startPublicUpdate } from './start-point';
 import { trimHomeEnds } from './home-privacy';
 import { User } from '../users/users.schema';
 import { Post } from '../posts/posts.schema';
+import { LocationLog } from './location-log.schema';
 import { Types } from 'mongoose';
 
 const mockFind = jest.fn();
@@ -16,7 +17,7 @@ const mockBulkWrite = jest.fn();
 // new this.runModel(doc).save()도 흉내 낸다: 만든 문서를 그대로 저장해 돌려준다
 const mockRunModel = Object.assign(
   jest.fn().mockImplementation((doc: Record<string, unknown>) => ({ ...doc, save: jest.fn().mockResolvedValue(doc) })),
-  { find: mockFind, findById: jest.fn(), aggregate: jest.fn(), exists: mockExists, bulkWrite: mockBulkWrite },
+  { find: mockFind, findById: jest.fn(), aggregate: jest.fn(), exists: mockExists, bulkWrite: mockBulkWrite, deleteOne: jest.fn() },
 );
 const point = (coordinates: [number, number]) => ({ type: 'Point', coordinates });
 const queryChain = (value: unknown) => ({
@@ -36,7 +37,8 @@ function answerMarkers({ fresh = [], legacy = [], own = [] }: { fresh?: unknown[
 }
 
 const mockPostAggregate = jest.fn();
-const mockPostModel = { aggregate: mockPostAggregate };
+const mockPostModel = { aggregate: mockPostAggregate, deleteMany: jest.fn() };
+const mockLocationLogModel = { insertMany: jest.fn() };
 
 const VIEWER = '64b7f0c2a1b2c3d4e5f60700';
 const BLOCKED = new Types.ObjectId('64b7f0c2a1b2c3d4e5f60701');
@@ -60,6 +62,7 @@ describe('RunsService', () => {
         { provide: getModelToken(Run.name), useValue: mockRunModel },
         { provide: getModelToken(User.name), useValue: mockUserModel },
         { provide: getModelToken(Post.name), useValue: mockPostModel },
+        { provide: getModelToken(LocationLog.name), useValue: mockLocationLogModel },
       ],
     }).compile();
 
@@ -348,6 +351,68 @@ describe('RunsService', () => {
     it('빈 경로는 null — 남에게 마커로 잡히지 않는다', async () => {
       await service.create(VIEWER, dto([]));
       expect(saved()).toMatchObject({ startPublic: null });
+    });
+
+    it('수집 확인자료(collect)를 남긴다 — 좌표 없이 점 개수만', async () => {
+      const coordinates: [number, number][] = [[127, 37.5], [127.001, 37.5], [127.002, 37.5]];
+      await service.create(VIEWER, dto(coordinates));
+      const [entries] = mockLocationLogModel.insertMany.mock.calls[0];
+      expect(entries).toEqual([expect.objectContaining({ userId: new Types.ObjectId(VIEWER), event: 'collect', points: 3, at: expect.any(Date) })]);
+      expect(JSON.stringify(entries)).not.toContain('37.5');
+    });
+
+    it('확인자료 기록이 실패해도 저장은 끝난다', async () => {
+      mockLocationLogModel.insertMany.mockRejectedValueOnce(new Error('down'));
+      await expect(service.create(VIEWER, dto([[127, 37.5], [127.001, 37.5]]))).resolves.toBeDefined();
+    });
+  });
+
+  describe('remove — 내 러닝 하나 지우기(C7)', () => {
+    const RUN_ID = '64b7f0c2a1b2c3d4e5f60790';
+    const runOid = new Types.ObjectId(RUN_ID);
+    const order: string[] = [];
+    const answerRun = (run: unknown) => mockRunModel.findById.mockReturnValue(queryChain(run));
+
+    beforeEach(() => {
+      order.length = 0;
+      mockPostModel.deleteMany.mockImplementation(() => { order.push('posts'); return { exec: jest.fn().mockResolvedValue({}) }; });
+      mockRunModel.deleteOne.mockImplementation(() => { order.push('run'); return { exec: jest.fn().mockResolvedValue({}) }; });
+    });
+
+    it('포스트(응원·응원 기록)를 먼저, 러닝을 다음에 지우고 업로드 파일 주소를 돌려준다', async () => {
+      answerRun({
+        _id: runOid, userId: new Types.ObjectId(VIEWER),
+        photoUrls: ['/uploads/p1.jpg', '/uploads/p2.jpg'], routeImageUrl: '/uploads/r.png',
+      });
+
+      await expect(service.remove(VIEWER, RUN_ID)).resolves.toEqual(['/uploads/p1.jpg', '/uploads/p2.jpg', '/uploads/r.png']);
+      expect(mockPostModel.deleteMany).toHaveBeenCalledWith({ runId: runOid });
+      expect(mockRunModel.deleteOne).toHaveBeenCalledWith({ _id: runOid });
+      expect(order).toEqual(['posts', 'run']);
+      // 삭제 확인자료(delete). 러닝이 지워져도 확인자료는 남는다
+      expect(mockLocationLogModel.insertMany).toHaveBeenCalledWith(
+        [expect.objectContaining({ userId: new Types.ObjectId(VIEWER), runId: runOid, event: 'delete' })],
+        { ordered: false },
+      );
+    });
+
+    it('경로 이미지가 없으면 빈 주소는 빼고 돌려준다', async () => {
+      answerRun({ _id: runOid, userId: new Types.ObjectId(VIEWER), photoUrls: [], routeImageUrl: '' });
+      await expect(service.remove(VIEWER, RUN_ID)).resolves.toEqual([]);
+    });
+
+    it('남의 러닝이면 403이고 아무것도 지우지 않는다', async () => {
+      answerRun({ _id: runOid, userId: BLOCKER, photoUrls: [], routeImageUrl: '' });
+      await expect(service.remove(VIEWER, RUN_ID)).rejects.toMatchObject({ status: 403, message: 'not_run_owner' });
+      expect(mockPostModel.deleteMany).not.toHaveBeenCalled();
+      expect(mockRunModel.deleteOne).not.toHaveBeenCalled();
+    });
+
+    it('없는 러닝·형식이 틀린 ID는 404', async () => {
+      answerRun(null);
+      await expect(service.remove(VIEWER, RUN_ID)).rejects.toThrow(new NotFoundException('run_not_found'));
+      await expect(service.remove(VIEWER, 'abc')).rejects.toThrow(new NotFoundException('run_not_found'));
+      expect(mockRunModel.deleteOne).not.toHaveBeenCalled();
     });
   });
 

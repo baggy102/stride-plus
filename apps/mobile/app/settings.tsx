@@ -12,10 +12,8 @@ import { elevationStyle, type Palette } from '@/theme/colors';
 
 // 계정 삭제 시 함께 지워지는 항목(서버 UsersService.deleteAccount와 맞춘다: 포스트·받은 응원 삭제, 보낸 응원 빼기)
 const DELETED_ITEMS = ['계정 정보', '러닝 기록(코스 소개 포함)', '사진', '주고받은 응원'];
-// 위치기반서비스 이용약관은 설정에서 캔버스 표기를 따른다
-const SETTINGS_LEGAL_LABELS: Record<string, string> = { location: '위치기반서비스 이용약관' };
 
-type Dialog = 'none' | 'legal' | 'delete';
+type Dialog = 'none' | 'delete';
 
 const THEME_MODES: { mode: ThemeMode; label: string }[] = [
   { mode: 'system', label: '시스템 설정' },
@@ -23,7 +21,7 @@ const THEME_MODES: { mode: ThemeMode; label: string }[] = [
   { mode: 'dark', label: '다크' },
 ];
 
-// 확정 UI S11 설정(+ 화면 테마 선택, Frost) · S12 계정 삭제 확인 · S14 약관 준비 중 안내
+// 확정 UI S11 설정(+ 화면 테마 선택, Frost) · S12 계정 삭제 확인. 약관은 약관 보기 화면(app/legal/[doc])으로 연다
 export default function SettingsScreen() {
   const c = useColors();
   const styles = useMemo(() => makeStyles(c), [c]);
@@ -76,6 +74,14 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        <Text style={[styles.sectionTitle, styles.sectionGap]}>안전</Text>
+        <View style={styles.group}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/blocked-users')} style={[styles.row, styles.linkRow]}>
+            <Text style={styles.rowLabel}>차단한 사용자</Text>
+            <ChevronIcon color={c.text2} />
+          </Pressable>
+        </View>
+
         <Text style={[styles.sectionTitle, styles.sectionGap]}>화면 테마</Text>
         <View accessibilityRole="radiogroup" accessibilityLabel="화면 테마" style={styles.group}>
           {THEME_MODES.map((option, index) => {
@@ -101,10 +107,10 @@ export default function SettingsScreen() {
             <Pressable
               key={doc.key}
               accessibilityRole="button"
-              onPress={() => setDialog('legal')}
+              onPress={() => router.push(`/legal/${doc.key}`)}
               style={[styles.row, styles.linkRow, index > 0 && styles.rowDivider]}
             >
-              <Text style={styles.rowLabel}>{SETTINGS_LEGAL_LABELS[doc.key] ?? doc.label}</Text>
+              <Text style={styles.rowLabel}>{doc.label}</Text>
               <ChevronIcon color={c.text2} />
             </Pressable>
           ))}
@@ -134,15 +140,6 @@ export default function SettingsScreen() {
       <Modal transparent visible={dialog !== 'none'} animationType="fade" onRequestClose={closeDialog}>
         <Pressable accessibilityLabel="닫기" style={styles.scrim} onPress={closeDialog} />
         <View style={styles.dialogWrap} pointerEvents="box-none">
-          {dialog === 'legal' && (
-            <View accessibilityRole="alert" style={styles.dialog}>
-              <Text style={styles.dialogTitle}>약관 페이지를 준비하고 있어요</Text>
-              <Text style={styles.dialogBody}>공개 페이지가 열리면 여기서 바로 볼 수 있어요.</Text>
-              <Pressable accessibilityRole="button" onPress={closeDialog} style={[styles.pill, styles.pillAccent, { marginTop: 10 }]}>
-                <Text style={styles.pillAccentText}>확인</Text>
-              </Pressable>
-            </View>
-          )}
           {dialog === 'delete' && (
             <View style={styles.dialog}>
               <Text style={styles.dialogTitle}>계정을 삭제할까요?</Text>
@@ -199,8 +196,6 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   irreversible: { fontFamily: FONT.semibold, fontSize: 15, lineHeight: 22, color: c.danger },
   dialogButtons: { marginTop: 6, flexDirection: 'row', gap: 10 },
   pill: { flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  pillAccent: { flex: 0, backgroundColor: c.accent },
-  pillAccentText: { fontFamily: FONT.semibold, fontSize: 16, color: c.ink },
   pillNeutral: { backgroundColor: c.surface2 },
   pillNeutralText: { fontFamily: FONT.semibold, fontSize: 16, color: c.text },
   pillDanger: { backgroundColor: c.danger },

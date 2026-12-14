@@ -32,8 +32,8 @@ export class User {
   @Prop({ type: [Types.ObjectId], default: [] })
   blocked: Types.ObjectId[];
 
-  // 가입 시 동의한 약관 버전과 시각(C4). 이 기능 전에 가입한 사용자는 값이 없다
-  @Prop(raw({ terms: String, privacy: String, location: String, agreedAt: Date }))
+  // 가입 시 동의한 약관 버전, 만 14세 이상 확인, 동의 시각(C4). 이 기능 전에 가입한 사용자는 값이 없다
+  @Prop(raw({ terms: String, privacy: String, location: String, over14: Boolean, agreedAt: Date }))
   consents?: Consents;
 }
 

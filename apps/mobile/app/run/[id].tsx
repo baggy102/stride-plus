@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { View, Text, Pressable, ScrollView, ActivityIndicator, Modal, StyleSheet, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -16,7 +16,7 @@ import { BackIcon, HeartIcon, RouteIcon } from '@/components/icons';
 import { useCheer } from '@/components/useCheer';
 import { useColors } from '@/theme/useColors';
 import { FONT, monoLabel } from '@/theme/fonts';
-import type { Palette } from '@/theme/colors';
+import { elevationStyle, type Palette } from '@/theme/colors';
 import { formatDuration, formatRunPace } from '@/utils/pace';
 import { MOTION, useReducedMotion } from '@/utils/motion';
 
@@ -238,6 +238,9 @@ export default function RunDetailScreen() {
 
             {/* 다 본 뒤 응원(코스 소개 아래). 내 러닝은 버튼 대신 받은 수만(포스터 카드와 같게) */}
             <CheerButton runId={run._id} initial={{ cheers: run.cheers ?? 0, cheered: run.cheered ?? false }} mine={run.userId._id === me} c={c} styles={styles} />
+
+            {/* 내 러닝만: 이 러닝 하나 삭제(C7). 지우면 앞 화면으로 돌아가고, 피드·프로필은 포커스 때 다시 불러온다 */}
+            {run.userId._id === me && <DeleteRunButton runId={run._id} onDeleted={close} styles={styles} />}
           </Animated.View>
         </ScrollView>
       )}
@@ -274,6 +277,65 @@ function CheerButton({ runId, initial, mine, c, styles }: {
       </Pressable>
       {failText && <Text accessibilityLiveRegion="polite" style={styles.cheerFail}>{failText}</Text>}
     </View>
+  );
+}
+
+// 내 러닝 삭제 버튼과 확인 모달. 서버가 러닝·응원·사진을 함께 지운다(DELETE /runs/:id)
+function DeleteRunButton({ runId, onDeleted, styles }: {
+  runId: string; onDeleted: () => void; styles: ReturnType<typeof makeStyles>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [failText, setFailText] = useState<string | null>(null);
+  const dismiss = () => {
+    if (deleting) return;
+    setOpen(false);
+    setFailText(null);
+  };
+  const confirm = async () => {
+    setDeleting(true);
+    setFailText(null);
+    try {
+      await client.delete(`/runs/${runId}`);
+      setOpen(false);
+      onDeleted();
+    } catch (e) {
+      // 이미 지워진 러닝(404)이면 지운 것으로 본다
+      if (isAxiosError(e) && e.response?.status === 404) {
+        setOpen(false);
+        onDeleted();
+        return;
+      }
+      setFailText(`삭제하지 못했어요. ${isNetworkError(e) ? '네트워크 연결을 확인하고 ' : ''}다시 시도해 주세요.`);
+    } finally {
+      setDeleting(false);
+    }
+  };
+  return (
+    <>
+      <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={styles.deleteBtn}>
+        <Text style={styles.deleteLabel}>이 러닝 삭제</Text>
+      </Pressable>
+      <Modal transparent visible={open} animationType="fade" onRequestClose={dismiss}>
+        <Pressable accessibilityLabel="닫기" style={styles.scrim} onPress={dismiss} />
+        <View style={styles.dialogWrap} pointerEvents="box-none">
+          <View style={styles.dialog}>
+            <Text style={styles.dialogTitle}>이 러닝을 삭제할까요?</Text>
+            <Text style={styles.dialogText}>경로·기록·사진·코스 소개와 받은 응원이 함께 삭제되고, 지도와 프로필에서 사라져요.</Text>
+            <Text style={styles.irreversible}>삭제한 뒤에는 되돌릴 수 없어요.</Text>
+            {failText && <Text accessibilityLiveRegion="polite" style={styles.dialogFail}>{failText}</Text>}
+            <View style={styles.dialogButtons}>
+              <Pressable accessibilityRole="button" disabled={deleting} onPress={dismiss} style={[styles.pill, styles.pillNeutral]}>
+                <Text style={styles.pillNeutralText}>취소</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={deleting} onPress={confirm} style={[styles.pill, styles.pillDanger]}>
+                {deleting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.pillDangerText}>삭제</Text>}
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
@@ -326,4 +388,20 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   cheerLabel: { fontFamily: FONT.semibold, fontSize: 15, color: c.text },
   cheerCount: { fontFamily: FONT.num, fontSize: 15, lineHeight: 18 },
   cheerFail: { paddingHorizontal: 10, fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: c.danger, textAlign: 'center' },
+  deleteBtn: { marginTop: 14, height: 48, alignItems: 'center', justifyContent: 'center' },
+  deleteLabel: { fontFamily: FONT.semibold, fontSize: 15, color: c.danger },
+  // 계정 삭제 확인(설정 S12)과 같은 모달 모양
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: c.scrim },
+  dialogWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 32 },
+  dialog: { paddingTop: 24, paddingHorizontal: 20, paddingBottom: 20, borderRadius: 22, backgroundColor: c.surface, gap: 14, ...elevationStyle(c) },
+  dialogTitle: { fontFamily: FONT.semibold, fontSize: 18, lineHeight: 26, color: c.text },
+  dialogText: { fontFamily: FONT.regular, fontSize: 15, lineHeight: 22, color: c.text },
+  dialogFail: { fontFamily: FONT.regular, fontSize: 14, lineHeight: 20, color: c.text2 },
+  irreversible: { fontFamily: FONT.semibold, fontSize: 15, lineHeight: 22, color: c.danger },
+  dialogButtons: { marginTop: 6, flexDirection: 'row', gap: 10 },
+  pill: { flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  pillNeutral: { backgroundColor: c.surface2 },
+  pillNeutralText: { fontFamily: FONT.semibold, fontSize: 16, color: c.text },
+  pillDanger: { backgroundColor: c.danger },
+  pillDangerText: { fontFamily: FONT.semibold, fontSize: 16, color: '#FFFFFF' },
 });

@@ -386,7 +386,12 @@ export default function RunSummaryScreen() {
           </Animated.View>
         </ScrollView>
 
-        <Animated.View style={[styles.footer, styles.footerRow, { paddingBottom: Math.max(insets.bottom, 16) }, sheetStyle]}>
+        <Animated.View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }, sheetStyle]}>
+          {/* 저장 전 공개 범위 안내(C6). 실제 처리만 적는다 — 「가려져요」「안전해요」 같은 약속형 문구는 쓰지 않는다 */}
+          <Text style={styles.visibilityNote}>
+            저장하면 이 러닝(경로·기록·사진·코스 소개)이 지도와 프로필에 공개돼요. 다른 사람에게는 경로의 출발·도착 100m를 잘라서 보여 줘요.
+          </Text>
+          <View style={styles.footerRow}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="공유 이미지 만들기"
@@ -406,6 +411,7 @@ export default function RunSummaryScreen() {
           >
             {saving ? <ActivityIndicator color={c.ink} /> : <Text style={styles.saveText}>저장하기</Text>}
           </Pressable>
+          </View>
         </Animated.View>
       </KeyboardAvoidingView>
 
@@ -567,6 +573,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   footer: { paddingHorizontal: 24, paddingTop: 8, backgroundColor: c.surface },
   saveBtn: { height: 54, borderRadius: 14, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
   footerRow: { flexDirection: 'row', gap: 10 },
+  visibilityNote: { marginBottom: 10, fontFamily: FONT.regular, fontSize: 12, lineHeight: 17, color: c.text2 },
   saveFlex: { flex: 1 },
   shareBtn: {
     height: 54, paddingHorizontal: 18, borderRadius: 14, borderWidth: 1.5, borderColor: c.border,
