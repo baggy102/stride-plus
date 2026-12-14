@@ -34,15 +34,19 @@ async function bootstrap() {
   app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Stride+')
-    .setDescription('Running tracking + map-based SNS API')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  SwaggerModule.setup('api', app, SwaggerModule.createDocument(app, swaggerConfig));
-
   const config = app.get(ConfigService);
+  // API 문서(/api)는 운영에서 열지 않는다(C8). 배포 헬스 체크는 /health를 쓴다
+  if (config.get('NODE_ENV') !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Stride+')
+      .setDescription('Running tracking + map-based SNS API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup('api', app, SwaggerModule.createDocument(app, swaggerConfig));
+  }
+
+
   await app.listen(config.get('PORT') ?? 3000);
 }
 bootstrap();

@@ -10,6 +10,8 @@ import { PostsModule } from './posts/posts.module';
 import { ReportsModule } from './reports/reports.module';
 import { JwtAuthGuard } from './common/jwt.guard';
 import { StorageModule } from './storage/storage.module';
+import { HealthController } from './health/health.controller';
+import { LegalController } from './legal/legal.controller';
 
 @Module({
   imports: [
@@ -33,6 +35,7 @@ import { StorageModule } from './storage/storage.module';
     PostsModule,
     ReportsModule,
   ],
+  controllers: [HealthController, LegalController],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AppModule {}

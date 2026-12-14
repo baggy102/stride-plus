@@ -19,6 +19,7 @@
     "production": {
       "extends": "base",
       "channel": "production",
+      "environment": "production",
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://stride-api.tadfz60t1pncc.ap-southeast-2.cs.amazonlightsail.com"

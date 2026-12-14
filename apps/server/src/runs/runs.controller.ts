@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Controller, Get, Post, Param, Query, Req,
+  BadRequestException, Controller, Delete, Get, HttpCode, Post, Param, Query, Req,
   UseInterceptors, UploadedFiles, Body,
 } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
@@ -55,6 +55,14 @@ export class RunsController {
   @Get(':id')
   findById(@Req() req: { user: { sub: string } }, @Param('id') id: string) {
     return this.runsService.findById(req.user.sub, id);
+  }
+
+  // 내 러닝 하나 지우기(C7). 러닝·포스트(응원)를 지운 뒤 사진·경로 이미지를 지운다(파일 삭제 실패는 무시)
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Req() req: { user: { sub: string } }, @Param('id') id: string): Promise<void> {
+    const uploadUrls = await this.runsService.remove(req.user.sub, id);
+    await this.storage.remove(uploadUrls);
   }
 
   @Post()

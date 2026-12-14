@@ -52,6 +52,19 @@ export class UsersService {
       .exec();
   }
 
+  // 내가 차단한 사용자 목록(설정 → 차단한 사용자, C10). 차단한 순서대로, 그사이 탈퇴한 사용자는 빠진다
+  async blockedUsers(userId: string): Promise<{ _id: string; username: string }[]> {
+    const me = await this.userModel.findById(userId).select('blocked').lean().exec();
+    const ids = (me?.blocked as Types.ObjectId[] | undefined) ?? [];
+    if (ids.length === 0) return [];
+    const users = await this.userModel.find({ _id: { $in: ids } }).select('_id username').lean().exec();
+    const byId = new Map(users.map((user) => [String(user._id), user.username ?? '']));
+    return ids
+      .map(String)
+      .filter((id) => byId.has(id))
+      .map((id) => ({ _id: id, username: byId.get(id) ?? '' }));
+  }
+
   async isBlocking(userId: string, targetId: string): Promise<boolean> {
     if (!isValidObjectId(targetId)) return false;
     return !!(await this.userModel.exists({ _id: userId, blocked: new Types.ObjectId(targetId) }));
@@ -70,7 +83,10 @@ export class UsersService {
     const runIds = runs.map((run) => run._id);
 
     await this.postModel.deleteMany({ $or: [{ userId: oid }, { runId: { $in: runIds } }] }).exec();
-    await this.postModel.updateMany({ likes: oid }, { $pull: { likes: oid } }).exec();
+    // 남의 러닝에 남긴 응원과 응원 기록(누가 언제)을 함께 뺀다
+    await this.postModel
+      .updateMany({ $or: [{ likes: oid }, { 'cheerLog.userId': oid }] }, { $pull: { likes: oid, cheerLog: { userId: oid } } })
+      .exec();
     await this.runModel.deleteMany({ userId: oid }).exec();
     await this.userModel
       .updateMany({ $or: [{ following: oid }, { blocked: oid }] }, { $pull: { following: oid, blocked: oid } })

@@ -16,6 +16,7 @@ const execOf = (value: unknown = {}) => ({ exec: jest.fn().mockResolvedValue(val
 
 const mockUserModel = {
   findOne: jest.fn(),
+  find: jest.fn(),
   findById: jest.fn(),
   create: jest.fn(),
   updateMany: jest.fn(),
@@ -125,6 +126,31 @@ describe('UsersService', () => {
       );
     });
 
+    it('blockedUsers — 차단한 순서대로 닉네임과 함께, 탈퇴한 사용자는 뺀다', async () => {
+      const GONE = '64b7f0c2a1b2c3d4e5f60712';
+      const THIRD = '64b7f0c2a1b2c3d4e5f60713';
+      mockUserModel.findById.mockReturnValue({
+        select: () => ({ lean: () => execOf({ blocked: [THIRD, GONE, TARGET].map((id) => new Types.ObjectId(id)) }) }),
+      });
+      mockUserModel.find.mockReturnValue({
+        select: () => ({ lean: () => execOf([
+          { _id: new Types.ObjectId(TARGET), username: '러너A' },
+          { _id: new Types.ObjectId(THIRD), username: '러너C' },
+        ]) }),
+      });
+
+      expect(await service.blockedUsers(ME)).toEqual([
+        { _id: THIRD, username: '러너C' },
+        { _id: TARGET, username: '러너A' },
+      ]);
+    });
+
+    it('blockedUsers — 차단한 사용자가 없으면 조회 없이 빈 목록', async () => {
+      mockUserModel.findById.mockReturnValue({ select: () => ({ lean: () => execOf({ blocked: [] }) }) });
+      expect(await service.blockedUsers(ME)).toEqual([]);
+      expect(mockUserModel.find).not.toHaveBeenCalled();
+    });
+
     it('isBlocking — 내 blocked에 있으면 true, 형식이 틀리면 false', async () => {
       mockUserModel.exists.mockResolvedValue({ _id: ME });
       expect(await service.isBlocking(ME, TARGET)).toBe(true);
@@ -163,7 +189,11 @@ describe('UsersService', () => {
       await service.deleteAccount(USER_ID);
 
       expect(mockPostModel.deleteMany).toHaveBeenCalledWith({ $or: [{ userId: oid }, { runId: { $in: [runId] } }] });
-      expect(mockPostModel.updateMany).toHaveBeenCalledWith({ likes: oid }, { $pull: { likes: oid } });
+      // 응원(likes)과 응원 기록(cheerLog, N1 집계)을 함께 뺀다
+      expect(mockPostModel.updateMany).toHaveBeenCalledWith(
+        { $or: [{ likes: oid }, { 'cheerLog.userId': oid }] },
+        { $pull: { likes: oid, cheerLog: { userId: oid } } },
+      );
       expect(mockRunModel.deleteMany).toHaveBeenCalledWith({ userId: oid });
       expect(mockUserModel.updateMany).toHaveBeenCalledWith(
         { $or: [{ following: oid }, { blocked: oid }] },

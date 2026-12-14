@@ -14,6 +14,12 @@ export class UsersController {
     return toMeView(user);
   }
 
+  // 내가 차단한 사용자(차단 해제 화면). ':id'보다 먼저 선언한다
+  @Get('me/blocks')
+  blockedUsers(@Req() req: { user: { sub: string } }) {
+    return this.usersService.blockedUsers(req.user.sub);
+  }
+
   @Delete('me')
   @HttpCode(204)
   deleteMe(@Req() req: { user: { sub: string } }) {

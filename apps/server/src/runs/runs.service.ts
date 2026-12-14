@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, isValidObjectId } from 'mongoose';
 import { Run, RunDocument } from './runs.schema';
@@ -337,6 +337,19 @@ export class RunsService implements OnModuleInit {
       description: dto.description ?? '',
     });
     return run.save();
+  }
+
+  // 내 러닝 하나 지우기(C7). 없는 러닝·형식이 틀린 ID는 404, 남의 러닝은 403.
+  // 포스트(응원·응원 기록)를 먼저 지우고 러닝을 지운다 — 중간에 실패해도 다시 부르면 이어서 지워지고(각 단계 멱등),
+  // 러닝 없이 남은 포스트가 주간 응원 집계(N1)에 잡히지 않는다. 지운 러닝의 업로드 파일 주소를 돌려준다(컨트롤러가 지운다)
+  async remove(viewerId: string, id: string): Promise<string[]> {
+    if (!isValidObjectId(id)) throw new NotFoundException('run_not_found');
+    const run = await this.runModel.findById(id).select('userId photoUrls routeImageUrl').lean().exec();
+    if (!run) throw new NotFoundException('run_not_found');
+    if (!isOwner(viewerId, run.userId)) throw new ForbiddenException('not_run_owner');
+    await this.postModel.deleteMany({ runId: run._id }).exec();
+    await this.runModel.deleteOne({ _id: run._id }).exec();
+    return [...(run.photoUrls ?? []), run.routeImageUrl ?? ''].filter(Boolean);
   }
 }
 

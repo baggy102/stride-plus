@@ -38,7 +38,7 @@ phases:
         env.update({"NODE_ENV": "production", "PORT": "3000", "S3_REGION": os.environ["AWS_REGION"]})
         containers = {"api": {"image": os.environ["IMAGE"], "environment": env, "ports": {"3000": "HTTP"}}}
         endpoint = {"containerName": "api", "containerPort": 3000,
-                    "healthCheck": {"path": "/api", "intervalSeconds": 10, "timeoutSeconds": 5,
+                    "healthCheck": {"path": "/health", "intervalSeconds": 10, "timeoutSeconds": 5,
                                     "healthyThreshold": 2, "unhealthyThreshold": 3, "successCodes": "200-399"}}
         json.dump(containers, open("/tmp/containers.json", "w"))
         json.dump(endpoint, open("/tmp/endpoint.json", "w"))

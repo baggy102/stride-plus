@@ -13,7 +13,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/auth';
-import { BackIcon, CheckIcon, ChevronIcon, CloseIcon, EyeIcon } from '@/components/icons';
+import { BackIcon, CheckIcon, ChevronIcon, EyeIcon } from '@/components/icons';
 import { LEGAL_DOCS, type LegalKey } from '@/config/legal';
 import { useColors } from '@/theme/useColors';
 import { FONT } from '@/theme/fonts';
@@ -63,7 +63,6 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(NO_AGREEMENTS);
-  const [noticeVisible, setNoticeVisible] = useState(false);
   const { register, isLoading, error, errorCode, clearError } = useAuthStore();
 
   useEffect(() => () => { clearError(); }, []);
@@ -205,7 +204,7 @@ export default function RegisterScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${doc.label} 보기`}
-                  onPress={() => setNoticeVisible(true)}
+                  onPress={() => router.push(`/legal/${doc.key}`)}
                   style={styles.viewBtn}
                 >
                   <ChevronIcon color={c.text2} />
@@ -219,13 +218,6 @@ export default function RegisterScreen() {
       )}
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        {/* 약관 공개 페이지(F5) 전까지 안내만 띄운다 — 캔버스 결정 */}
-        {step === 2 && noticeVisible && (
-          <Pressable accessibilityRole="button" accessibilityLabel="약관 페이지를 준비하고 있어요. 닫기" onPress={() => setNoticeVisible(false)} style={styles.notice}>
-            <Text style={styles.noticeText}>약관 페이지를 준비하고 있어요</Text>
-            <CloseIcon color={c.text2} />
-          </Pressable>
-        )}
         {step === 1 ? (
           <Pressable
             accessibilityRole="button"
@@ -295,12 +287,6 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   agreeSub: { fontFamily: FONT.regular, fontSize: 12, lineHeight: 16, color: c.text2 },
   viewBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 24, paddingTop: 8, gap: 12 },
-  notice: {
-    marginHorizontal: -8, height: 56, paddingHorizontal: 16, borderRadius: 16,
-    borderWidth: 1, borderColor: c.border, backgroundColor: c.surface2,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-  },
-  noticeText: { fontFamily: FONT.regular, fontSize: 15, color: c.text },
   button: { height: 54, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
   buttonDisabled: { backgroundColor: c.surface2 },
   buttonText: { fontFamily: FONT.semibold, fontSize: 16, color: c.ink },
