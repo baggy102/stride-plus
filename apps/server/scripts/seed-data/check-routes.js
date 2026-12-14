@@ -9,11 +9,13 @@
 //              경로에서 150m 안에 있고, 역지오코딩한 시·구(area)가 region 또는 regionsCrossed에 든다
 //   6 bridges  한강·주요 하천(중랑천·안양천·탄천·왕숙천) 중심선을 건너는 곳마다 300m 안에 OSM 다리(또는 하천 위 역사의 보행 통로)가 있다
 //   7 spikes   (덧붙인 검사) 경로가 꺾여 같은 길을 60m 넘게 되짚는 곳이 없다(막다른 길로 들어갔다 나오는 가시 모양)
-// 사용: node scripts/seed-data/check-routes.js [--json=<결과 파일>] [--only=<id,...>]
+// 사용: node scripts/seed-data/check-routes.js [--json=<결과 파일>] [--only=<id,...>] [--set=<묶음>]
+//       --set=gg2면 courses-gg2.json·routes-gg2.json을 검사한다(sets.js)
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { setPaths } = require('./sets');
 
 const DIR = __dirname;
 const LENGTH_TOLERANCE = 0.15;
@@ -267,8 +269,10 @@ function main() {
   const args = process.argv.slice(2);
   const jsonOut = (args.find((a) => a.startsWith('--json=')) || '').slice(7);
   const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-  const courses = JSON.parse(fs.readFileSync(path.join(DIR, 'courses.json'), 'utf8')).courses;
-  const routes = JSON.parse(fs.readFileSync(path.join(DIR, 'routes.json'), 'utf8')).courses;
+  const setArg = args.find((a) => a.startsWith('--set='));
+  const { coursesPath, routesPath } = setPaths(setArg ? setArg.slice(6) : undefined, DIR);
+  const courses = JSON.parse(fs.readFileSync(coursesPath, 'utf8')).courses;
+  const routes = JSON.parse(fs.readFileSync(routesPath, 'utf8')).courses;
   const ref = JSON.parse(fs.readFileSync(path.join(DIR, 'check-reference.json'), 'utf8'));
   const results = [];
   for (const course of courses) {

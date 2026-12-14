@@ -21,7 +21,7 @@ type GeneratedRun = {
 };
 type Args =
   | { error: string }
-  | { mode: 'insert'; email: string; batch: string; dryRun: boolean; refDate: string; local: boolean; allowAdditionalBatch: boolean }
+  | { mode: 'insert'; email: string; batch: string; dryRun: boolean; refDate: string; local: boolean; allowAdditionalBatch: boolean; set: string | null }
   | { mode: 'rollback'; batch: string; dryRun: boolean; local: boolean };
 type Collection = ReturnType<typeof fakeCollection>;
 type Server = { startPublic: typeof startPublic; newWindowMs: number; newLookbackMs: number };
@@ -31,7 +31,7 @@ type Deps = {
   log: (line: string) => void;
   staleSources?: () => string[];
   loadServer?: () => Server;
-  readRoutes?: () => unknown;
+  readRoutes?: (routesPath?: string) => unknown;
   newId: () => Types.ObjectId;
   now?: Date;
 };
@@ -189,8 +189,9 @@ const expectNoPrivateData = (lines: string[]) => {
 describe('seed-courses: 인자', () => {
   it('넣기: 이메일은 소문자로, 기준일은 받은 그대로', () => {
     expect(seed.parseArgs(['--email= Operator@Stride.TEST ', '--batch=courses-2026.12_a', '--dry-run', '--ref-date=2026-12-01'], NOW)).toEqual({
-      mode: 'insert', email: OPERATOR_EMAIL, batch: 'courses-2026.12_a', dryRun: true, refDate: '2026-12-01', local: false, allowAdditionalBatch: false,
+      mode: 'insert', email: OPERATOR_EMAIL, batch: 'courses-2026.12_a', dryRun: true, refDate: '2026-12-01', local: false, allowAdditionalBatch: false, set: null,
     });
+    expect(seed.parseArgs(['--email=a@b.c', '--batch=b1', '--set=gg2'], NOW)).toMatchObject({ mode: 'insert', set: 'gg2' });
     expect(seed.parseArgs(['--email=a@b.c', '--batch=b1', '--local', '--allow-additional-batch'], NOW)).toMatchObject({ local: true, allowAdditionalBatch: true });
   });
 
@@ -228,6 +229,10 @@ describe('seed-courses: 인자', () => {
     [['--rollback=b1', '--email=a@b.c'], '--rollback'],
     [['--rollback=b1', '--batch=b2'], '--rollback'],
     [['--rollback=b1', '--allow-additional-batch'], '--rollback'],
+    [['--rollback=b1', '--set=gg2'], '--rollback'],
+    [['--email=a@b.c', '--batch=b1', '--set=../courses'], '--set'],
+    [['--email=a@b.c', '--batch=b1', '--set=GG2'], '--set'],
+    [['--email=a@b.c', '--batch=b1', '--set='], '--set'],
   ])('거절: %j', (argv, message) => {
     const args = seed.parseArgs(argv as string[], NOW);
     expect('error' in args && args.error).toContain(message);
@@ -658,6 +663,20 @@ describe('seed-courses: 흐름(main)', () => {
     expect(await seed.main(insertArgs(), t.deps)).toBe(1);
     expect(t.lines[t.lines.length - 1]).toMatch(/검사 실패 1건, 쓰지 않는다/);
     expect(t.opened()).toBe(0);
+  });
+
+  it('--set이 있으면 그 묶음의 routes 파일을 읽는다(없으면 routes.json)', async () => {
+    const t = fakeDb();
+    const paths: string[] = [];
+    t.deps.readRoutes = (routesPath) => {
+      paths.push(String(routesPath).replace(/\\/g, '/'));
+      return fixture;
+    };
+    expect(await seed.main(insertArgs('--dry-run', '--set=gg2'), t.deps)).toBe(0);
+    expect(await seed.main(insertArgs('--dry-run'), t.deps)).toBe(0);
+    expect(paths[0]).toMatch(/apps\/server\/scripts\/seed-data\/routes-gg2\.json$/);
+    expect(paths[1]).toMatch(/apps\/server\/scripts\/seed-data\/routes\.json$/);
+    expect(t.lines).toContain('[dry-run] 코스 묶음 gg2: routes-gg2.json');
   });
 
   it('safeError: MongoDB 오류는 코드만, 스크립트 오류는 문구', () => {

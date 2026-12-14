@@ -19,3 +19,14 @@ courses.json (research record)
 check-reference.json (geometry used by check-routes.js)
   Seoul / Gyeonggi administrative boundaries (simplified outer rings), river centrelines and bridge
   geometry: © OpenStreetMap contributors (ODbL), retrieved via Nominatim.
+
+courses-gg2.json / routes-gg2.json (second set, Gyeonggi; build with --set=gg2)
+  Course names, start/end and stop names and official lengths come from two public datasets on the
+  Korean public data portal (data.go.kr), cited in each course's sourceUrl:
+    - 전국길관광정보표준데이터 (national trail tourism standard data): https://www.data.go.kr/data/15017321/standard.do
+    - 경기도_산책로 현황 (Gyeonggi-do walking trails): https://www.data.go.kr/data/15154196/fileData.do
+  Usage terms are those shown on each dataset page. Only routes suited to running were kept (rivers,
+  lakes and bike paths, 2–15 km; mountain trails and city-tour walks were left out).
+  Waypoint coordinates and route geometry come from OpenStreetMap data via Nominatim and OSRM, as for
+  routes.json above (© OpenStreetMap contributors, ODbL). Map images used to review the routes were
+  rendered from OpenStreetMap standard tiles and are not part of this repository.

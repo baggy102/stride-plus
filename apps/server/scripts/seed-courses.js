@@ -18,13 +18,15 @@
 // 사용(apps/server에서):
 //   pnpm --filter @stride/server build && node scripts/seed-courses.js --email=<운영자 이메일> --batch=<이름> --dry-run
 //   pnpm --filter @stride/server build && node scripts/seed-courses.js --email=<운영자 이메일> --batch=<이름>
-//     [--ref-date=YYYY-MM-DD(기본 오늘 KST)] [--allow-additional-batch] [--local]
+//     [--ref-date=YYYY-MM-DD(기본 오늘 KST)] [--allow-additional-batch] [--local] [--set=<묶음>]
 //   node scripts/seed-courses.js --rollback=<이름> [--dry-run] [--local]
+// --set=gg2면 seed-data/routes-gg2.json(2차 경기 코스)을 읽는다. 없으면 seed-data/routes.json
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { generateRuns, validateRun, validateSchedule, kstDate, refMidnightMs, MAX_RUNS_PER_DAY } = require('./seed-data/generate-runs');
+const { SET_PATTERN, SET_ERROR, setPaths } = require('./seed-data/sets');
 
 const SERVER_DIR = path.join(__dirname, '..');
 const ROUTES_PATH = path.join(__dirname, 'seed-data/routes.json');
@@ -47,7 +49,7 @@ const BATCH_ERROR = '배치 이름은 영문·숫자·.-_ 64자까지';
 const USAGE = [
   '사용(apps/server에서):',
   '  pnpm --filter @stride/server build && node scripts/seed-courses.js --email=<운영자 이메일> --batch=<이름> [--dry-run]',
-  '    [--ref-date=YYYY-MM-DD] [--allow-additional-batch] [--local]',
+  '    [--ref-date=YYYY-MM-DD] [--allow-additional-batch] [--local] [--set=<묶음>]',
   '  node scripts/seed-courses.js --rollback=<이름> [--dry-run] [--local]',
   '  MONGODB_URI가 없으면 --local을 줘야 로컬 DB를 쓴다',
 ].join('\n');
@@ -60,14 +62,14 @@ function parseArgs(argv, now = new Date()) {
     else if (arg === '--local') opts.local = true;
     else if (arg === '--allow-additional-batch') opts.allowAdditionalBatch = true;
     else {
-      const match = /^--(email|batch|ref-date|rollback)=(.*)$/.exec(arg);
+      const match = /^--(email|batch|ref-date|rollback|set)=(.*)$/.exec(arg);
       // 이름만 찍는다(값이나 --가 없는 인자에는 이메일이 들어 있을 수 있다)
       if (!match) return { error: /^--[a-z-]+(=|$)/.test(arg) ? `알 수 없는 인자: ${arg.split('=')[0]}` : '인자는 --이름=값 형식이다' };
       opts[match[1]] = match[2];
     }
   }
   if (opts.rollback !== undefined) {
-    if (opts.email !== undefined || opts.batch !== undefined || opts['ref-date'] !== undefined || opts.allowAdditionalBatch) {
+    if (opts.email !== undefined || opts.batch !== undefined || opts['ref-date'] !== undefined || opts.set !== undefined || opts.allowAdditionalBatch) {
       return { error: '--rollback은 --dry-run·--local 말고 다른 인자와 같이 쓸 수 없다' };
     }
     if (!BATCH_PATTERN.test(opts.rollback)) return { error: BATCH_ERROR };
@@ -85,9 +87,10 @@ function parseArgs(argv, now = new Date()) {
     return { error: '--ref-date는 YYYY-MM-DD(있는 날짜)' };
   }
   if (refDate > today) return { error: `--ref-date가 오늘(KST ${today})보다 뒤다` };
+  if (opts.set !== undefined && !SET_PATTERN.test(opts.set)) return { error: SET_ERROR };
   return {
     mode: 'insert', email, batch: opts.batch, dryRun: opts.dryRun, refDate,
-    local: opts.local, allowAdditionalBatch: opts.allowAdditionalBatch,
+    local: opts.local, allowAdditionalBatch: opts.allowAdditionalBatch, set: opts.set ?? null,
   };
 }
 
@@ -310,7 +313,7 @@ async function rollback(runs, posts, locks, batch, { dryRun = false } = {}) {
 }
 
 function readRoutes(routesPath = ROUTES_PATH) {
-  if (!fs.existsSync(routesPath)) throw new Error('seed-data/routes.json이 없다');
+  if (!fs.existsSync(routesPath)) throw new Error(`seed-data/${path.basename(routesPath)}이 없다`);
   return JSON.parse(fs.readFileSync(routesPath, 'utf8'));
 }
 
@@ -353,7 +356,9 @@ async function main(argv, deps) {
     return 1;
   }
   const server = (deps.loadServer ?? loadServer)();
-  const routes = (deps.readRoutes ?? readRoutes)();
+  const routesPath = setPaths(args.set ?? undefined, path.join(__dirname, 'seed-data')).routesPath;
+  const routes = (deps.readRoutes ?? readRoutes)(routesPath);
+  if (args.set) log(`${tag}코스 묶음 ${args.set}: ${path.basename(routesPath)}`);
   const { runs: generated, skipped } = generateRuns(routes, { refDate: args.refDate });
   const problems = [...generated.flatMap((run) => validateRun(run, { refDate: args.refDate })), ...validateSchedule(generated)];
   if (skipped.length > 0) log(`${tag}건너뛴 코스 ${skipped.length}개: ${skipped.map((s) => `${s.id}(${s.reason})`).join(', ')}`);

@@ -7,17 +7,17 @@
 // - 경로 데이터 © OpenStreetMap contributors (ODbL). 출처 표기는 routes.json의 attribution과 ATTRIBUTION.txt
 // - 사용 정책: 요청은 1초에 1번보다 느리게, 응답은 모두 디스크에 캐시해 같은 요청을 두 번 보내지 않는다.
 //   User-Agent는 일반 이름만 쓴다(이메일·이름·연락처를 넣지 않는다)
-// 사용: node scripts/seed-data/build-routes.js [--cache=<캐시 폴더>] [--only=<코스 id,...>]
+// 사용: node scripts/seed-data/build-routes.js [--cache=<캐시 폴더>] [--only=<코스 id,...>] [--set=<묶음>]
 //       (캐시 기본값: OS 임시 폴더/stride-seed-cache. 프록시 환경의 Node 22는 NODE_USE_ENV_PROXY=1이 필요할 수 있다)
+//       --set=gg2면 courses-gg2.json을 읽어 routes-gg2.json을 쓴다(sets.js)
 'use strict';
 
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { setPaths } = require('./sets');
 
-const COURSES_PATH = path.join(__dirname, 'courses.json');
-const ROUTES_PATH = path.join(__dirname, 'routes.json');
 const OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot';
 const USER_AGENT = 'stride-plus-seed/0.1';
 const MIN_INTERVAL_MS = 1100;
@@ -103,19 +103,20 @@ function densify(coords) {
 }
 
 function parseArgs(argv) {
-  const opts = { cache: path.join(os.tmpdir(), 'stride-seed-cache'), only: null };
+  const opts = { cache: path.join(os.tmpdir(), 'stride-seed-cache'), only: null, set: null };
   for (const arg of argv) {
-    const m = /^--(cache|only)=(.+)$/.exec(arg);
+    const m = /^--(cache|only|set)=(.+)$/.exec(arg);
     if (!m) throw new Error(`알 수 없는 인자: ${arg}`);
     opts[m[1]] = m[1] === 'only' ? m[2].split(',') : m[2];
   }
-  return opts;
+  return { ...opts, ...setPaths(opts.set ?? undefined) };
 }
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   fs.mkdirSync(opts.cache, { recursive: true });
-  const { courses } = JSON.parse(fs.readFileSync(COURSES_PATH, 'utf8'));
+  const ROUTES_PATH = opts.routesPath;
+  const { courses } = JSON.parse(fs.readFileSync(opts.coursesPath, 'utf8'));
   const previous = fs.existsSync(ROUTES_PATH) ? JSON.parse(fs.readFileSync(ROUTES_PATH, 'utf8')).courses : [];
   const out = [];
   for (const course of courses) {
@@ -143,7 +144,7 @@ async function main() {
   // 코스 하나를 한 줄로(diff를 읽을 수 있게)
   const head = `{\n  "attribution": ${JSON.stringify(ATTRIBUTION)},\n  "generatedAt": ${JSON.stringify(new Date().toISOString())},\n  "courses": [\n`;
   fs.writeFileSync(ROUTES_PATH, head + out.map((r) => '    ' + JSON.stringify(r)).join(',\n') + '\n  ]\n}\n');
-  console.log(`routes.json: ${out.length}개 코스`);
+  console.log(`${path.basename(ROUTES_PATH)}: ${out.length}개 코스`);
 }
 
 if (require.main === module) {
@@ -153,4 +154,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { haversineM, lineLengthM, routingPoints, osrmUrl, toCoords, densify };
+module.exports = { haversineM, lineLengthM, routingPoints, osrmUrl, toCoords, densify, parseArgs };
